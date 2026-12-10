@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="../img/icono.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy — Racha</title>
+<meta name="description" content="Racha's privacy policy: what the app stores, what the cloud stores and how to delete it.">
+<link rel="stylesheet" href="../legal.css">
+<link rel="alternate" hreflang="es" href="https://c0z1.github.io/racha.gg/privacidad.html">
+<link rel="alternate" hreflang="en" href="https://c0z1.github.io/racha.gg/en/privacy.html">
+</head>
+<body>
+
+<header>
+  <div class="contenedor">
+    <a class="marca" href="./">Ra<span>cha</span></a>
+    <a class="idioma" href="../privacidad.html" hreflang="es" lang="es">Español</a>
+  </div>
+</header>
+
+<main class="contenedor">
+  <h1>Racha privacy policy</h1>
+  <p>Last updated: 2026-12-10. If this translation and the <a href="../privacidad.html" hreflang="es" lang="es">Spanish version</a> differ, the Spanish version applies.</p>
+
+  <h2>1. What Racha is</h2>
+  <p>Racha (racha.gg) is a free, open-source desktop app for Windows that uses your own League of Legends matches to show you what makes you lose and what to watch in each game. This policy describes what data it keeps and why.</p>
+
+  <h2>2. Data the app keeps on your computer</h2>
+  <p>Racha stores the following on your PC (in the app's <code>datos/</code> folder). It does not leave your computer unless you sign in and turn on sync (section 3):</p>
+  <ul>
+    <li><strong>Matches:</strong> the matches and timelines the app downloads from the Riot API, as JSON files (<code>datos/raw/</code>).</li>
+    <li><strong>Live snapshots:</strong> one JSON line every 30 seconds during each game (<code>datos/vivo/</code>), read from the local Live Client Data API.</li>
+    <li><strong>Settings:</strong> your preferences (<code>datos/cache/ajustes.json</code>), for example which notes are on or whether the window stays on top.</li>
+    <li><strong>Session:</strong> if you signed in, your Racha session (<code>datos/cache/sesion.json</code>): the Racha session token, your Google email and your name. No Google token and no password are stored.</li>
+    <li><strong>Cache:</strong> cache of the Riot API, Data Dragon and precomputed builds (<code>datos/meta/</code>).</li>
+    <li><strong>Optional configuration:</strong> your champion pool and goals (<code>config.json</code>), only if you create it.</li>
+  </ul>
+
+  <h2>3. Data the backend (cloud) keeps</h2>
+  <p>If you sign in with Google and use the cloud account, Racha's backend (Cloudflare Workers and Cloudflare D1) stores:</p>
+  <ul>
+    <li><strong>Account:</strong> your Google identifier (<code>sub</code>), email, name, Riot ID, region and settings (<code>usuarios</code> table).</li>
+    <li><strong>Sessions:</strong> the SHA-256 hash of your session token, never the token itself (<code>sesiones</code> table). Sessions last 90 days.</li>
+    <li><strong>Match summaries:</strong> a small summary per match (<code>resumenes</code> table): champion, opponent, result, KDA, score, team placement and date. The full match and timeline are not uploaded.</li>
+  </ul>
+  <p>In addition, whether or not you signed in:</p>
+  <ul>
+    <li><strong>Invitations:</strong> if someone invited you, the short name they chose for you, your access code and, if they gave it, your Google email (<code>invitados</code> table), to let you in.</li>
+    <li><strong>Reports:</strong> if you send a report from Settings, the text you wrote, the app version, the screen, the game phase and the last note on screen (<code>reportes</code> table). It does not store who sent it; only the Racha administrator reads it.</li>
+    <li><strong>Anonymous metrics (off by default):</strong> if you turn them on, once a day a counter per day, version and region goes up by 1, with flags for whether you used the overlay, champ select or the review, how many notes appeared in your last game, and whether the notes were useful (yes, no or didn't see them), as counters (<code>metricas</code> table). No Riot ID, email or code.</li>
+    <li><strong>Group table (off by default):</strong> if you turn it on in Settings (requires the cloud account), other Racha users see your Riot ID, your record and win rate over your last 20 games and the last 7 days, and your average score. Never your email. The same switch turns it off.</li>
+    <li><strong>Matches through the backend:</strong> if you use a code or your session instead of your own Riot key, your Riot API requests go through Racha's backend, which caches Riot's public responses at the edge (see section 7).</li>
+  </ul>
+
+  <h2>4. What it does not keep</h2>
+  <ul>
+    <li>Your password or Google token. Google only confirms who you are; Racha receives your email, name and Google identifier.</li>
+    <li>The session token in clear text (only its hash).</li>
+    <li>Full matches or timelines in the cloud (only the small summary in section 3).</li>
+    <li>Any MMR or ELO calculation.</li>
+    <li>Your Riot key: Racha does not ask for one. If you use your own, it lives in an environment variable on your PC and is not sent to the backend.</li>
+    <li>Payment data (the app is free and asks for none).</li>
+  </ul>
+
+  <h2>5. What it is used for</h2>
+  <ul>
+    <li>To show you the analysis: record against opponents, win rate, rules per game, builds and repeated mistakes.</li>
+    <li>The cloud account remembers your Riot ID, settings and match summaries across devices and reinstalls.</li>
+  </ul>
+
+  <h2>6. Who it is shared with</h2>
+  <ul>
+    <li><strong>Cloudflare:</strong> hosts the backend (Workers and D1). Cloud data is stored on its servers.</li>
+    <li><strong>Riot Games:</strong> the source of the data. To fetch your matches the app asks the Riot API (directly or through Racha's backend) by your Riot ID or PUUID.</li>
+    <li><strong>Google:</strong> only for sign-in. Google handles authentication; Racha does not share your data with Google beyond the sign-in itself.</li>
+  </ul>
+  <p>The tier list and builds are computed separately from public Master+ matches from the Riot API. Only aggregates are kept from them (champion, items, runes and result, about 1 KB per match): no names, no Riot IDs, no full matches.</p>
+  <p>Racha does not sell or share your data with anyone outside these providers.</p>
+
+  <h2>7. How long it is kept</h2>
+  <ul>
+    <li>Sessions: 90 days from sign-in.</li>
+    <li>Match summaries and account: until you delete them (section 8).</li>
+    <li>Edge cache: Riot API matches and timelines are cached at the edge for up to 30 days (they never change); other requests for less time.</li>
+    <li>On your PC: until you delete the <code>datos/</code> folder or uninstall the app.</li>
+  </ul>
+
+  <h2>8. How to delete your data</h2>
+  <ul>
+    <li><strong>Cloud:</strong> in Settings, the <strong>"Delete my cloud data"</strong> button deletes your account, sessions and summaries from the backend. To remove your invitation, ask as described in section 10. Reports and metrics cannot be linked to you, so there is nothing of yours to delete there.</li>
+    <li><strong>PC:</strong> delete the app's <code>datos/</code> folder or uninstall Racha.</li>
+  </ul>
+
+  <h2>9. Your rights (ARCO in Mexico and GDPR)</h2>
+  <p>If you are in Mexico, the Federal Law on the Protection of Personal Data Held by Private Parties (LFPDPPP) gives you rights of <strong>Access, Rectification, Cancellation and Opposition (ARCO)</strong> over your personal data. If you are in the European Economic Area, the General Data Protection Regulation (GDPR) gives you equivalent rights (access, rectification, erasure, objection and portability).</p>
+  <p>To use them, see section 10. You can also delete your data from the app itself (section 8).</p>
+
+  <h2>10. Contact</h2>
+  <p>For questions or to exercise your rights, email <a href="mailto:felixyael81@gmail.com">felixyael81@gmail.com</a>. You can also <a href="https://github.com/C0z1/racha.gg/issues">open an issue on GitHub</a> or, privately, use <strong>Settings → Help → Send report</strong> in the app.</p>
+
+  <h2>11. Changes to this policy</h2>
+  <p>If this policy changes, we will say so in the app or on the project page. The current version is the one published with the app.</p>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <nav aria-label="Legal"><a href="./">Home</a><a href="fair-play.html">Fair play</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="../privacidad.html" hreflang="es" lang="es">Español</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

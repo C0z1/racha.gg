@@ -6,12 +6,15 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Racha — Tu coach de League of Legends, hecho con tus propias partidas</title>
-<meta name="description" content="Racha te dice qué te hace perder en League of Legends y te lo recuerda justo cuando importa. Gratis y de código abierto, hecho con tus propias partidas.">
+<meta name="description" content="Racha te dice qué te hace perder en League of Legends y te lo muestra justo cuando importa. Gratis y de código abierto, hecho con tus propias partidas.">
 <meta name="theme-color" content="#24111A">
 <link rel="canonical" href="https://racha-gg.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Racha">
 <meta property="og:locale" content="es_LA">
+<link rel="alternate" hreflang="es" href="https://c0z1.github.io/racha.gg/">
+<link rel="alternate" hreflang="en" href="https://c0z1.github.io/racha.gg/en/">
+<link rel="alternate" hreflang="x-default" href="https://c0z1.github.io/racha.gg/">
 <meta property="og:url" content="https://racha-gg.vercel.app/">
 <meta property="og:title" content="Racha: tu coach, hecho con tus propias partidas">
 <meta property="og:description" content="Deja de adivinar por qué pierdes. Gratis para Windows.">
@@ -52,6 +55,7 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
   .marca span{color:var(--rosa)}
   .barra{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;background:color-mix(in srgb,var(--fondo) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--borde)}
   .barra .marca{font-size:1.4rem}
+  .barra .idioma{margin-left:auto;margin-right:16px;font-size:.95rem} /* entre la marca y Descargar: mascota.js mete el botón de sonido antes del último hijo */
   .hero{display:grid;gap:32px;align-items:center;padding-block:48px 32px}
   .hero h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
   .tagline{color:var(--suave);font-size:1.2rem;max-width:560px;margin:16px 0 0}
@@ -202,6 +206,7 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
 
 <nav class="barra" aria-label="Principal">
   <a class="marca" href="#">Ra<span>cha</span></a>
+  <a class="idioma" href="en/" hreflang="en" lang="en">English</a>
   <a class="btn btn-chico" data-descarga href="https://github.com/C0z1/racha.gg/releases/latest">Descargar</a>
 </nav>
 
@@ -260,7 +265,7 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
 <header class="contenedor hero">
   <div>
     <h1>Deja de adivinar por qué pierdes.</h1>
-    <p class="tagline">Racha aprende de tus partidas qué te hace perder <em>a ti</em> y te lo recuerda en champ select, en partida y al terminar.</p>
+    <p class="tagline">Racha aprende de tus partidas qué te hace perder <em>a ti</em> y te lo muestra en champ select, en partida y al terminar.</p>
     <p class="solo-movil" aria-live="polite">Racha es para PC con Windows. <button type="button" class="btn" data-compartir>Enviarme el enlace</button></p>
     <a class="btn" data-descarga href="https://github.com/C0z1/racha.gg/releases/latest">Descargar gratis para Windows</a>
     <p class="nota">Windows 10 y 11<span data-version></span> · 16 MB · beta · ¿No baja? <a href="https://github.com/C0z1/racha.gg/releases/latest">Descárgala desde GitHub</a></p>
@@ -290,11 +295,11 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
 
   <section class="contenedor que-es">
     <h2>Qué es Racha</h2>
-    <p>Las guías te dicen cómo juega un Challenger. <strong>Racha te dice qué te hace perder <em>a ti</em></strong>, y te lo recuerda justo cuando importa.</p>
+    <p>Las guías te dicen cómo juega un Challenger. <strong>Racha te dice qué te hace perder <em>a ti</em></strong>, y te lo muestra justo cuando importa.</p>
     <div class="grid">
       <div class="tarjeta"><h3>Hecho con tus partidas</h3><p>Nada de «farmea más». Racha descubre, por ejemplo, que con 2 muertes o menos del minuto 14 al 25 ganas el <span class="cuenta" data-n="65">65</span>&nbsp;%, y con 3 o más, el <span class="cuenta" data-n="44">44</span>&nbsp;%.</p></div>
       <div class="tarjeta"><h3>Aparece sola</h3><p>Se abre cuando abres LoL y cambia de pantalla según la fase: champ select, partida y final. Cero clics.</p></div>
-      <div class="tarjeta"><h3>Juego limpio</h3><p>Lee lo que el cliente ofrece a las apps. Lo único que escribe es la página de runas, al fijar campeón y solo en la página de Racha (se apaga en Ajustes). Sin timers enemigos: no juega por ti.</p><p><a href="https://github.com/C0z1/racha.gg/blob/main/docs/CUMPLIMIENTO.md">Qué lee y qué escribe, punto por punto</a></p></div>
+      <div class="tarjeta"><h3>Juego limpio</h3><p>Lee lo que el cliente ofrece a las apps. Lo único que escribe es la página de runas, al fijar campeón y solo en la página de Racha (se apaga en Ajustes). Sin timers enemigos: no juega por ti.</p><p><a href="juego-limpio.html">Qué lee y qué escribe, punto por punto</a></p></div>
       <div class="tarjeta"><h3>Tus datos son tuyos</h3><p>Tus partidas viven en tu computadora. La cuenta en la nube es opcional y la borras con un botón.</p></div>
     </div>
   </section>
@@ -309,7 +314,7 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
       <div><h3>Runas solas al fijar</h3><p>Al fijar tu campeón, Racha pone sus runas una vez: el estilo que usaste la última vez o el de mejor win rate. Ves 2 o 3 estilos con su win rate y sus partidas para cambiar con un clic.</p><p>Solo usa la página de Racha o un espacio libre, nunca la tuya, y si ya cambiaste tus runas no toca nada. Se apaga en Ajustes.</p></div>
     </article>
     <article class="fila ancha">
-      <div><h3>En partida: juegas contra tu sombra</h3><p>Tu sombra es la mediana de tus victorias con ese campeón, minuto a minuto: tu tope de muertes, tu CS (desde el 14, tus peleas) contra tu sombra y tus 4 marcas. Habla 3 veces por partida como mucho y nunca en una pelea.</p><p>Con <b>Ctrl+Shift+Z</b>: <b>Stats</b>, tu oro, CS, peleas y visión por minuto y tu nivel contra tu sombra; y <b>Build</b>, tu core con lo comprado apagado y lo que sigue marcado.</p></div>
+      <div><h3>En partida: juegas contra tu sombra</h3><p>Tu sombra es la mediana de tus victorias con ese campeón, minuto a minuto: tu tope de muertes, tu CS (desde el 14, tus peleas) contra tu sombra y tus 4 marcas. Pueden salir algunas notas breves, cada una un dato tuyo (nunca una orden) y nunca en una pelea.</p><p>Con <b>Ctrl+Shift+Z</b>: <b>Stats</b>, tu oro, CS, peleas y visión por minuto y tu nivel contra tu sombra; y <b>Build</b>, tu core con lo comprado apagado y lo que sigue marcado.</p></div>
       <img loading="lazy" width="1480" height="405" src="img/readme/sombra-recorte.webp" alt="La franja Sombra: 0 de 2 muertes de tope, 10 de CS bajo tu sombra y tus marcas; al lado, Stats con tu oro, CS, peleas, visión y nivel contra tu sombra.">
     </article>
     <article class="fila">
@@ -326,7 +331,7 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
     <h2>Preguntas frecuentes</h2>
     <details>
       <summary>¿Me pueden banear por usarla?</summary>
-      <p>Racha lee la información que el propio cliente de LoL ofrece a las apps, la misma que ya ves en tu pantalla. Lo único que escribe es tu página de runas. No pickea, no banea, no acepta partidas y no modifica el juego.</p>
+      <p>Racha lee la información que el propio cliente de LoL ofrece a las apps, la misma que ya ves en tu pantalla. Lo único que escribe es tu página de runas. No pickea, no banea, no acepta partidas y no modifica el juego. El detalle, en <a href="juego-limpio.html">Juego limpio</a>.</p>
     </details>
     <details>
       <summary>¿Cuánto cuesta?</summary>
@@ -368,10 +373,12 @@ matchMedia("(max-width:700px) and (min-height:600px) and (pointer:coarse) and (o
 <footer>
   <div class="contenedor">
     <nav class="pie-enlaces" aria-label="Legal">
+      <a href="juego-limpio.html">Juego limpio</a>
       <a href="privacidad.html">Política de privacidad</a>
       <a href="terminos.html">Términos de uso</a>
       <a href="https://github.com/C0z1/racha.gg/blob/main/CHANGELOG.md">Novedades</a>
       <a href="https://github.com/C0z1/racha.gg">Código fuente</a>
+      <a href="en/" hreflang="en" lang="en">English</a>
     </nav>
     <p class="legal">Racha isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
   </div>

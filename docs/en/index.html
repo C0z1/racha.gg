@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="../img/icono.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racha — a League of Legends companion built from your own games</title>
+<meta name="description" content="Racha shows you what makes you lose in League of Legends, using your own matches. Free, open source, no ads.">
+<meta property="og:title" content="Racha — built from your own games">
+<meta property="og:description" content="Free, open-source League of Legends companion for Windows. Your numbers, before, during and after each game.">
+<meta property="og:image" content="https://c0z1.github.io/racha.gg/img/og.jpg">
+<meta property="og:locale" content="en_US">
+<link rel="stylesheet" href="../legal.css">
+<link rel="alternate" hreflang="es" href="https://c0z1.github.io/racha.gg/">
+<link rel="alternate" hreflang="en" href="https://c0z1.github.io/racha.gg/en/">
+<link rel="alternate" hreflang="x-default" href="https://c0z1.github.io/racha.gg/">
+<style>
+  .hero h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:8px 0 12px;color:var(--texto)}
+  .tagline{font-size:1.15rem;color:var(--suave);margin:0}
+  .datos{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:16px 0 0;color:var(--suave)}
+  figure{margin:0}
+  figure img{max-width:min(100%,560px)}
+  figcaption{color:var(--suave);font-size:.9rem;margin-top:-8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="contenedor ancho">
+    <a class="marca" href="./">Ra<span>cha</span></a>
+    <a class="idioma" href="../" hreflang="es" lang="es">Español</a>
+  </div>
+</header>
+
+<main class="contenedor ancho">
+  <section class="hero">
+    <h1>Stop guessing why you lose.</h1>
+    <p class="tagline">Racha learns from your own matches what makes <em>you</em> lose, and shows it to you in champ select, during the game and after it ends.</p>
+    <a class="btn" href="https://github.com/C0z1/racha.gg/releases/latest">Download free for Windows</a>
+    <ul class="datos">
+      <li>Free and open source (MIT)</li>
+      <li>No ads</li>
+      <li>Your matches stay on your PC</li>
+      <li>Windows 10 and 11 · beta</li>
+    </ul>
+    <p class="suave">The app's interface is in Spanish. Windows may warn you because the installer is not signed yet; the code is public.</p>
+    <img src="../img/readme/hero-app-1200.webp" width="1200" height="900" alt="Racha in champ select: your record against your lane opponent, your win rate and your plan for the game, with the in-game strip above it.">
+  </section>
+
+  <section>
+    <h2>What Racha is</h2>
+    <p>Guides tell you how a Challenger plays. Racha tells you what makes <em>you</em> lose, from your own games. For example, it may find that with 2 deaths or fewer between minutes 14 and 25 you win 65% of your games, and with 3 or more, 44%.</p>
+    <p>It opens when you open League and changes screen with the game phase. You don't need to click anything.</p>
+  </section>
+
+  <section>
+    <h2>Before, during and after each game</h2>
+    <h3>Champ select: your plan for this game</h3>
+    <p>Your record against that opponent, your win rate with the champion and 3 personal benchmarks from your own numbers. When you lock in, Racha can set a rune page once, on its own page or a free slot, never over yours. It can be turned off.</p>
+    <figure><img loading="lazy" src="../img/readme/champ-select-recorte.webp" width="780" height="905" alt="Champ select with Sylas against Viktor: 3-2 against him, 55% over 108 games and three personal benchmarks."><figcaption>Champ select (interface in Spanish).</figcaption></figure>
+
+    <h3>In game: you against your shadow</h3>
+    <p>Your shadow is the median of your own wins with that champion, minute by minute. A small strip shows your deaths since minute 14, your CS and your level next to your shadow. A few short notes may appear, each one a fact about you ("2 deaths since minute 14, your limit: 2"), never an order, and never during a fight.</p>
+    <figure><img loading="lazy" src="../img/readme/sombra-recorte.webp" width="1480" height="405" alt="The in-game strip: your deaths, CS and level next to your shadow."><figcaption>The in-game strip.</figcaption></figure>
+
+    <h3>After the game: what you keep repeating</h3>
+    <p>What went well and what didn't, with the minute of each death and mistake, why it matters in your own games in that role, and one focus for the next game. It appears right away.</p>
+    <figure><img loading="lazy" src="../img/readme/errores-recorte.webp" width="760" height="710" alt="After-game review with repeated mistakes and the minute of each one."><figcaption>After the game.</figcaption></figure>
+
+    <h3>Patch tier list</h3>
+    <p>By role, the S, A and B champions of the latest patch, from Master+ games in LAN, KR and EUW. It always says which patch and how many games. Only aggregates are used: no player names.</p>
+    <figure><img loading="lazy" src="../img/readme/tier-recorte.webp" width="545" height="550" alt="Tier list by role for the current patch."><figcaption>Tier list.</figcaption></figure>
+  </section>
+
+  <section>
+    <h2>Fair play: what Racha reads and writes</h2>
+    <div class="caja">
+      <ul>
+        <li><strong>Riot API, through Racha's backend:</strong> account-v1, match-v5 and timelines, league-v4, spectator-v5 (only once your game has started) and champion-mastery-v4. The API key is never shipped in the app.</li>
+        <li><strong>League Client (local):</strong> reads the game phase and champ select. The only write is <code>/lol-perks</code>: one rune page, on Racha's own page or a free slot, never over yours.</li>
+        <li><strong>Live Client Data (local, read-only):</strong> the same data you see with Tab.</li>
+        <li><strong>Never:</strong> enemy timers, hidden information, MMR or ELO, automation, or ads.</li>
+      </ul>
+      <p><a href="fair-play.html">Every API and endpoint, in detail</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <h3>Can I get banned for using it?</h3>
+    <p>Racha reads the information the League client offers to apps, the same you already see on screen. The only thing it writes is a rune page. It does not pick, ban, accept games or modify the game. See <a href="fair-play.html">Fair play</a>.</p>
+    <h3>How much does it cost?</h3>
+    <p>It's free and open source.</p>
+    <h3>Does it work on my server?</h3>
+    <p>Yes: LAN, LAS, NA, EUW, KR and the rest of Riot's servers.</p>
+    <h3>What data does it keep?</h3>
+    <p>Your matches and settings live on your PC. If you turn on the optional cloud account, it keeps your Riot ID, settings and a summary of your matches, and you can delete them with one button. Details in the <a href="privacy.html">privacy policy</a>.</p>
+    <h3>Contact</h3>
+    <p><a href="mailto:felixyael81@gmail.com">felixyael81@gmail.com</a> · <a href="https://github.com/C0z1/racha.gg">source code on GitHub</a></p>
+  </section>
+
+  <p><a class="btn" href="https://github.com/C0z1/racha.gg/releases/latest">Download Racha (.exe)</a></p>
+</main>
+
+<footer>
+  <div class="contenedor ancho">
+    <nav aria-label="Legal"><a href="fair-play.html">Fair play</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/C0z1/racha.gg/blob/main/CHANGELOG.md">Changelog (Spanish)</a><a href="https://github.com/C0z1/racha.gg">Source code</a><a href="../" hreflang="es" lang="es">Español</a></nav>
+    <p>Racha isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </div>
+</footer>
+
+</body>
+</html>

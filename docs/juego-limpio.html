@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="img/icono.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego limpio: qué lee y qué escribe Racha — Racha</title>
+<meta name="description" content="Qué APIs de Riot y del cliente usa Racha, qué escribe y qué no hace nunca.">
+<link rel="stylesheet" href="legal.css">
+<link rel="alternate" hreflang="es" href="https://c0z1.github.io/racha.gg/juego-limpio.html">
+<link rel="alternate" hreflang="en" href="https://c0z1.github.io/racha.gg/en/fair-play.html">
+</head>
+<body>
+
+<header>
+  <div class="contenedor">
+    <a class="marca" href="index.html">Ra<span>cha</span></a>
+    <a class="idioma" href="en/fair-play.html" hreflang="en" lang="en">English</a>
+  </div>
+</header>
+
+<main class="contenedor">
+  <h1>Juego limpio: qué lee y qué escribe Racha</h1>
+  <p class="suave">Última actualización: 2026-12-10 · vale para Racha 0.33 en adelante.</p>
+  <p>Racha es una app de escritorio que te muestra tus propios números. No juega por ti, no te enseña nada que no puedas ver tú y no te dice qué hacer durante la partida. Aquí está todo lo que toca.</p>
+
+  <h2>1. Riot API (en el servidor)</h2>
+  <p>Las consultas pasan por el backend privado de Racha, que guarda la key. La key nunca va dentro de la app, ni en el código, ni en los registros. Si prefieres, puedes usar tu propia key personal, que se queda en tu PC.</p>
+  <ul>
+    <li><strong>account-v1:</strong> encontrar tu cuenta a partir del Riot ID que escribes.</li>
+    <li><strong>match-v5 y timelines:</strong> tus propias partidas ranked, para calcular tus números (CS al 10, oro al 14, muertes del 14 al 25, nivel al 6).</li>
+    <li><strong>league-v4:</strong> tu rango; el ladder de Master+ para la tier list, las builds y las runas agregadas; y el rango público de los jugadores de tu partida (ver spectator-v5).</li>
+    <li><strong>spectator-v5:</strong> solo con la partida ya empezada, nunca en champ select: los campeones de tu partida, con su rango público.</li>
+    <li><strong>champion-mastery-v4:</strong> para elegir Challengers cuyo campeón más jugado es el tuyo, como fuente de una build de «onetrick». No se muestra su nombre: solo región, puesto y LP.</li>
+  </ul>
+  <p>La tier list, las builds y las runas se calculan aparte con partidas públicas de Master+. Solo se guardan agregados (campeón, ítems, runas y resultado, ~1 KB por partida): ni nombres, ni Riot ID, ni partidas completas.</p>
+
+  <h2>2. Cliente de LoL (LCU, local)</h2>
+  <ul>
+    <li><strong>Lee:</strong> la fase del juego, la selección de campeones (tu equipo, picks fijados y bans; sin hovers ni identidades ocultas), tu invocador y tu propio historial.</li>
+    <li><strong>Lo único que escribe:</strong> <code>/lol-perks</code>. Una vez, al fijar tu campeón, Racha pone una página de runas, solo en su página «racha.gg» o en un espacio libre. Nunca pisa tus páginas y no hace nada si ya cambiaste tus runas. Se apaga en Ajustes.</li>
+    <li>Nunca pickea, banea, hace hover, acepta o rechaza partidas, ni cambia otros ajustes del cliente.</li>
+  </ul>
+
+  <h2>3. Live Client Data API (local, solo lectura)</h2>
+  <p>En partida, Racha lee <code>127.0.0.1:2999</code>: lo mismo que ves con Tab (niveles, ítems, CS, KDA y los eventos de la partida).</p>
+
+  <h2>4. Lo que ves en partida</h2>
+  <p>Una franja arriba de la pantalla con tus números (muertes desde el 14, CS, participación en kills, visión, nivel, valor de ítems) junto a tu «sombra»: la mediana de tus propias victorias con ese campeón. Pueden salir algunas notas breves, y cada una es un dato, por ejemplo «Min 16: 2 muertes desde el 14 (tu tope: 2)». Nunca son órdenes y nunca salen en una pelea. La franja ignora los clics salvo que la actives con Ctrl+Shift+Z.</p>
+  <p>Los consejos (tu plan para la partida, qué trabajar) salen solo en champ select y en la revisión al terminar.</p>
+
+  <h2>5. Lo que Racha no hace nunca</h2>
+  <ul>
+    <li>Nada de timers enemigos: ni cooldowns, ni ultis, ni hechizos de invocador, ni reapariciones.</li>
+    <li>Nada de información oculta ni de espiar en champ select.</li>
+    <li>Ningún cálculo de MMR o ELO ni predicción de rango.</li>
+    <li>Nada de automatizar, leer memoria, inyectar código ni tocar archivos del juego.</li>
+    <li>Sin anuncios, dentro o fuera de la partida, y nada de pago que dé ventaja en partida.</li>
+  </ul>
+
+  <h2>6. Tus datos</h2>
+  <p>Tus partidas viven en tu PC. La cuenta en la nube es opcional y la borras con un botón en Ajustes. Ver la <a href="privacidad.html">política de privacidad</a>.</p>
+
+  <h2>7. Contacto</h2>
+  <p><a href="mailto:felixyael81@gmail.com">felixyael81@gmail.com</a> · <a href="https://github.com/C0z1/racha.gg">código en GitHub</a></p>
+
+  <div class="aviso-riot">Racha isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</div>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <nav aria-label="Legal"><a href="index.html">Inicio</a><a href="juego-limpio.html">Juego limpio</a><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a href="en/fair-play.html" hreflang="en" lang="en">English</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

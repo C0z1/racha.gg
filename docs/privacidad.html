@@ -6,48 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad — Racha</title>
 <meta name="description" content="Política de privacidad de Racha: qué datos guarda la app, qué guarda la nube y cómo borrarlos.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --fondo:#24111A;
-    --fondo2:#2E1622;
-    --borde:#4A2436;
-    --rosa:#F28DB0;
-    --rosa2:#F6C1D4;
-    --texto:#FBF2F6;
-    --suave:#D9B8C6;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Mulish,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.7}
-  a{color:var(--rosa2)}
-  a:hover{color:var(--rosa)}
-  a:focus-visible{outline:3px solid var(--rosa);outline-offset:2px;border-radius:6px}
-  .contenedor{max-width:760px;margin:0 auto;padding:0 24px}
-  header{border-bottom:1px solid var(--borde);padding:24px 0}
-  header .volver{font-size:.95rem}
-  main{padding:32px 0}
-  h1{font-size:1.9rem;margin:0 0 8px;color:var(--rosa2)}
-  h2{font-size:1.3rem;margin:28px 0 8px;color:var(--rosa2)}
-  .borrador{background:var(--fondo2);border:1px solid var(--borde);border-left:4px solid var(--rosa);border-radius:8px;padding:12px 16px;color:var(--suave);margin-bottom:8px}
-  code{background:var(--fondo2);border:1px solid var(--borde);border-radius:6px;padding:1px 6px;font-size:.92em}
-  li{margin-bottom:6px}
-  footer{border-top:1px solid var(--borde);padding:24px 0;color:var(--suave);font-size:.85rem}
-</style>
+<link rel="stylesheet" href="legal.css">
+<link rel="alternate" hreflang="es" href="https://c0z1.github.io/racha.gg/privacidad.html">
+<link rel="alternate" hreflang="en" href="https://c0z1.github.io/racha.gg/en/privacy.html">
 </head>
 <body>
 
 <header>
   <div class="contenedor">
-    <a class="volver" href="index.html">← Volver a Racha</a>
+    <a class="marca" href="index.html">Ra<span>cha</span></a>
+    <a class="idioma" href="en/privacy.html" hreflang="en" lang="en">English</a>
   </div>
 </header>
 
 <main class="contenedor">
   <h1>Política de privacidad de Racha</h1>
-  <div class="borrador">Borrador para revisión legal. Este documento no ha sido revisado por un abogado.</div>
-  <p>Última actualización: 2026-11-10.</p>
+  <p>Última actualización: 2026-12-10.</p>
 
   <h2>1. Qué es Racha</h2>
   <p>Racha (racha.gg) es una aplicación de escritorio para Windows, gratuita y de código abierto, que a partir de tus propias partidas de League of Legends te muestra qué te hace perder y qué cuidar en cada partida. Esta política describe qué datos guarda y para qué.</p>
@@ -101,6 +75,7 @@
     <li><strong>Riot Games:</strong> es la fuente de los datos. Para traer tus partidas, la app le pregunta a la Riot API (directo o a través del backend de Racha) por tu Riot ID o puuid.</li>
     <li><strong>Google:</strong> solo para iniciar sesión. Google maneja la autenticación; Racha no comparte tus datos con Google más allá del propio inicio de sesión.</li>
   </ul>
+  <p>La tier list y las builds se calculan aparte con partidas públicas de Master+ de la Riot API. De ellas solo se guardan agregados (campeón, ítems, runas y resultado, ~1 KB por partida): ni nombres, ni Riot ID, ni partidas completas.</p>
   <p>Racha no vende ni comparte tus datos con terceros fuera de estos proveedores.</p>
 
   <h2>7. Cuánto tiempo se guardan</h2>
@@ -122,7 +97,7 @@
   <p>Para ejercerlos, sigue la sección 10. También puedes borrar tus datos desde la propia app (sección 8).</p>
 
   <h2>10. Contacto</h2>
-  <p>Para dudas o para ejercer tus derechos: <a href="https://github.com/C0z1/racha.gg/issues">abre un issue en GitHub</a> o, en privado, usa <strong>Ajustes → Ayuda → Mandar reporte</strong> dentro de la app.</p>
+  <p>Para dudas o para ejercer tus derechos, escribe a <a href="mailto:felixyael81@gmail.com">felixyael81@gmail.com</a>. También puedes <a href="https://github.com/C0z1/racha.gg/issues">abrir un issue en GitHub</a> o, en privado, usar <strong>Ajustes → Ayuda → Mandar reporte</strong> dentro de la app.</p>
 
   <h2>11. Cambios a esta política</h2>
   <p>Si esta política cambia, lo avisaremos en la app o en la página del proyecto. La versión vigente es la publicada junto a la app.</p>
@@ -130,7 +105,7 @@
 
 <footer>
   <div class="contenedor">
-    <a href="index.html">← Volver a Racha</a>
+    <nav aria-label="Legal"><a href="index.html">Inicio</a><a href="juego-limpio.html">Juego limpio</a><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a href="en/" hreflang="en" lang="en">English</a></nav>
   </div>
 </footer>
 
