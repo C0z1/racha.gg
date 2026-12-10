@@ -92,10 +92,10 @@ class TestExpandida(unittest.TestCase):  # fase 3: al morir, marcador de objetiv
          "dragon": 120, "baron": 300}
 
     def test_solo_muerto(self):
-        R = {"texto": "≤ 2 muertes del 14 al 25; antes de un dragón, heraldo o barón, no pelear si no hace falta."}
+        R = {"metrica": "muertes", "tope": 2, "texto": "≤ 2 muertes del 14 al 25; antes de un dragón, heraldo o barón, no pelear si no hace falta."}
         e = overlay.estado({**META, "t": 1000, "muertes14": 1, "muerto": True, "objetivos": self.O}, 0, regla=R)
         self.assertEqual(e["extra"]["marcador"], "Dragones 2–1 · Torres 4–2 · Larvas 3–3 · Barón 0–1")
-        self.assertTrue(e["extra"]["regla"].endswith("…") and len(e["extra"]["regla"]) <= 62)
+        self.assertEqual(e["extra"]["regla"], "Tu regla · Tope 2 muertes · 14 a 25")  # el dato, no el texto con instrucciones
         self.assertNotIn("extra", overlay.estado({**META, "t": 1000, "muertes14": 1, "objetivos": self.O}, 0))  # vivo
         self.assertNotIn("extra", overlay.estado({**META, "t": 1000, "muertes14": 1, "muerto": True, "objetivos": self.O}, 0, {"franja_muerto": False}))
         self.assertNotIn("extra", overlay.estado({**META, "muerto": True}, 0))  # sin objetivos

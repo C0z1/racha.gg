@@ -47,7 +47,7 @@ def foto(t, nivel, rival, cs=(50, 50), modo="CLASSIC"):
 class Regreso(unittest.TestCase):
     def test_avisa_abajo_de_nivel(self):
         txt = companion.aviso_regreso(foto(700, 5, 6))
-        self.assertIn("1 nivel abajo de Zed", txt); self.assertIn("jungla", txt); self.assertNotIn("CS", txt)
+        self.assertIn("1 nivel abajo de Zed", txt); self.assertNotIn("jungla", txt); self.assertNotIn("CS", txt)  # solo el dato, sin consejo
 
     def test_con_farm_perdido(self):
         self.assertIn("2 niveles y 15 CS abajo", companion.aviso_regreso(foto(700, 5, 7, cs=(40, 55))))

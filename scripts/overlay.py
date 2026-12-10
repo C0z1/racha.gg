@@ -57,7 +57,8 @@ def extra_muerto(meta, aj, regla):
     if not meta.get("muerto") or not on_aj(aj, "franja_muerto") or meta.get("modo") == "ARAM" or "tuyos" not in o: return None
     tu, el = o.get("tuyos") or {}, o.get("rival") or {}  # foto a medias: conteos en 0, no un error
     marcador = " · ".join(f"{n} {tu.get(k, 0)}–{el.get(k, 0)}" for n, k in (("Dragones", "dragones"), ("Torres", "torres"), ("Larvas", "larvas"), ("Barón", "baron")))
-    r = (regla or {}).get("texto")
+    import guion  # en partida, tu regla solo como dato («Tope 2 muertes · 14 a 25»), nunca su texto con instrucciones
+    r = guion.corta(regla, int((regla or {}).get("tope", guion.TOPE))) if (regla or {}).get("metrica") else None
     if meta.get("dato"): return {"marcador": marcador, "regla": corta(meta["dato"], 62)}  # muchas partidas Master+ antes que tu regla
     return {"marcador": marcador, "regla": corta("Tu regla · " + r, 62) if r else None}
 

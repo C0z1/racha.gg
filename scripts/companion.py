@@ -401,8 +401,8 @@ def completos(p, leg=None):
 
 
 class Texto(str):
-    """Un aviso: el texto largo (En vivo, después de la partida) y `corto` (≤ 48 caracteres, para la franja). Hecho + tu regla,
-    sin órdenes: Riot no quiere «drawing conclusions for you during gameplay»."""
+    """Un aviso: el texto largo (En vivo, después de la partida) y `corto` (≤ 48 caracteres, para la franja). Solo el hecho,
+    sin órdenes ni reglas en partida: Riot no quiere «drawing conclusions for you during gameplay»."""
     def __new__(cls, largo, corto):
         t = super().__new__(cls, largo); t.corto = corto[:48]; return t
 
@@ -420,7 +420,7 @@ def aviso_pico(d, leg=None):
     r, m = rival.get('championName', 'tu rival'), len(mios)
     lista = ", ".join(suyos)  # todos sus completos: la casilla no dice cuál terminó último
     return (f"pico:{n}:{'|'.join(sorted(suyos))}", Texto(f"Min {int(t // 60)}: {r} ya tiene {n} ítem{'s' if n > 1 else ''} completo{'s' if n > 1 else ''} ({lista}) contra {m} "
-                                          f"tuyo{'s' if m != 1 else ''}. Tu regla: no pelear sin ventaja hasta tener el tuyo.",
+                                          f"tuyo{'s' if m != 1 else ''}.",
                                           f"{r} {n} ítem{'s' if n > 1 else ''} vs {m} tuyo{'s' if m != 1 else ''}"))
 
 
@@ -473,8 +473,7 @@ def aviso_nivel(d):
     me, rival = yo_rival(d)
     if not rival or (n := (rival.get("level") or 0) - (me.get("level") or 0)) < 1: return None  # level puede venir null
     r, nv = rival.get('championName', 'tu rival'), f"{n} nivel{'es' if n > 1 else ''}"
-    return Texto(f"Min {int(t // 60)}: vas {nv} abajo de {r} ({me.get('level') or '?'} contra {rival.get('level') or '?'}). "
-                 "Tu regla: no tradear hasta igualar y quedarte en rango de XP.", f"Vas {nv} abajo de {r}")
+    return Texto(f"Min {int(t // 60)}: vas {nv} abajo de {r} ({me.get('level') or '?'} contra {rival.get('level') or '?'}).", f"Vas {nv} abajo de {r}")
 
 
 REGRESO_DESDE, REGRESO_HASTA = 600, 840  # min 10 al 14: aún hay tiempo de igualar antes de la ventana de objetivos del 14
@@ -482,7 +481,7 @@ REGRESO_CS = 10  # CS de diferencia que cuenta como farm perdido (misma meta que
 
 
 def aviso_regreso(d):
-    """«Plan de regreso»: del min 10 al 14, si vas abajo de nivel contra tu rival de línea, un solo consejo tranquilo. La Live Client Data
+    """Del min 10 al 14, si vas abajo de nivel contra tu rival de línea, un solo dato (sin consejo: Riot no quiere órdenes en partida). La Live Client Data
     no trae XP ni oro del rival: el nivel es el proxy de XP (lo que más importa yendo abajo, .equipo/PLAN.md) y el CS el dato de farm."""
     t = ((d or {}).get("gameData") or {}).get("gameTime") or 0
     if not grieta(d) or not REGRESO_DESDE <= t <= REGRESO_HASTA: return None
@@ -491,8 +490,8 @@ def aviso_regreso(d):
     dcs = ((rival.get("scores") or {}).get("creepScore") or 0) - ((me.get("scores") or {}).get("creepScore") or 0)
     farm = f" y {dcs} CS" if dcs >= REGRESO_CS else ""
     r, nv = rival.get('championName', 'tu rival'), f"{n} nivel{'es' if n > 1 else ''}"
-    return Texto(f"Min {int(t // 60)}: vas {nv}{farm} abajo de {r}. Tu regla: jugar seguro, farmear y no pelear el próximo objetivo sin tu jungla.",
-                 f"Vas {nv} abajo de {r} · tu plan")
+    return Texto(f"Min {int(t // 60)}: vas {nv}{farm} abajo de {r}.",
+                 f"Vas {nv} abajo de {r}")
 
 
 def muertes14(d, me=None, hasta=float("inf")):
@@ -541,7 +540,7 @@ def aviso_muertes(d):
     en tus 282 partidas (datos/analisis-aviso-muertes-*.md; con línea y equipo ≥ 0 al 14, 82% contra 57%)."""
     t = ((d or {}).get("gameData") or {}).get("gameTime") or 0
     if not grieta(d) or not 840 <= t < 1500 or (n := muertes14(d) or 0) < 2: return None
-    return Texto(f"Min {int(t // 60)}: {n} muertes desde el 14 (tu tope: 2). Tu regla: jugar con objetivo, no pelear si no sale un dragón, heraldo o torre.",
+    return Texto(f"Min {int(t // 60)}: {n} muertes desde el 14 (tu tope: 2).",
                  f"{n} muertes desde el 14 · tu tope")
 
 
@@ -593,7 +592,7 @@ def aviso_minions(d, m10=None):
     cs = (me.get("scores") or {}).get("creepScore") or 0
     if cs >= meta: return None
     c = me["championName"]
-    return Texto(f"Min 10: llevas {cs} de CS con {c} (tu meta: {meta}). Tu regla: no roamear ni tradear a costa de oleadas hasta el 14.",
+    return Texto(f"Min 10: llevas {cs} de CS con {c} (tu meta: {meta}).",
                  f"{c} {cs} CS al 10 · tu meta")
 
 
