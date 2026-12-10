@@ -73,7 +73,7 @@ class Borde(unittest.TestCase):
         with mock.patch.object(builds, "get", fake_get), mock.patch.object(builds, "REGIONES", {"la1": "americas", "kr": "asia"}):
             top = builds.mejores(777, "Yone", "MIDDLE", ahora=ahora)
         self.assertEqual([(m["metadata"]["matchId"], q) for m, _, _, q in top],
-                         [("KR_M1", "Uno#KR1 (kr, 1000 LP)")])
+                         [("KR_M1", "KR, 1000 LP")])
 
     def test_onetrick_del_top_con_su_puesto(self):  # Challenger del top cuyo campeón más jugado es este
         ahora = time.time()
@@ -90,7 +90,7 @@ class Borde(unittest.TestCase):
             raise AssertionError(f"URL inesperada: {url}")
         with mock.patch.object(builds, "get", fake_get), mock.patch.object(builds, "REGIONES", {"la1": "americas", "kr": "asia"}):
             top = builds.mejores(777, "Yone", "MIDDLE", ahora=ahora)
-        self.assertEqual([q for *_, q in top], ["Faker#KR1 (KR, #2 Challenger, 2000 LP)"])
+        self.assertEqual([q for *_, q in top], ["KR, #2 Challenger, 2000 LP"])
         self.assertFalse(builds.onetrick([dict(championId=777, lastPlayTime=0)], 777, ahora))  # no lo juega hace meses
 
     def test_item_sold_no_cuenta_en_core(self):

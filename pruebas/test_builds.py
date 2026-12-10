@@ -91,7 +91,7 @@ class Riot(unittest.TestCase):
             n = len(self.urls)
             otra = builds.mejores(777, "Yone", "MIDDLE", ahora=ahora)
         # top1 (M1 con Yone mid; M2 es Ahri), top2 (M3 es top: no entra), «viejo» (30 días) y «nunca» (404) fuera
-        self.assertEqual([(m["metadata"]["matchId"], q) for m, _, _, q in top], [("KR_1", "Uno#KR1 (la1, 1800 LP)"), ("KR_1", "Uno#KR1 (kr, 1800 LP)")])
+        self.assertEqual([(m["metadata"]["matchId"], q) for m, _, _, q in top], [("KR_1", "LA1, 1800 LP"), ("KR_1", "KR, 1800 LP")])
         self.assertEqual(len(self.urls), n)  # la segunda vez, todo de la caché
         self.assertEqual(len(otra), len(top))
         self.assertFalse(any("falsa" in f.read_text() for f in pathlib.Path(self.tmp.name).rglob("*.json")))  # la key no se guarda

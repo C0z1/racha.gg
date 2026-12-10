@@ -198,7 +198,7 @@ def onetrick(top, cid, ahora, dias=14):
 
 
 def mejores(cid, nombre, pos=None, por_region=2, partidas=20, ahora=None, top_n=100):
-    """[(match, timeline, puuid, «Nombre#TAG (región, #puesto Challenger, LP)»)] de los Challenger del top del ladder
+    """[(match, timeline, puuid, «REGIÓN, #puesto Challenger, LP»)] de los Challenger del top del ladder
     cuyo campeón MÁS jugado es este (onetricks de verdad, rank 1 primero). Si en el top no hay
     ninguno, cae a Challenger/Grandmaster que lo jugaron hace poco. Lanza SinKey sin key."""
     ahora = ahora or time.time()
@@ -211,8 +211,7 @@ def mejores(cid, nombre, pos=None, por_region=2, partidas=20, ahora=None, top_n=
             top = get(f"https://{plat}.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/{e['puuid']}/top?count=1",
                       ttl=DIA, riot=True)
             if not onetrick(top, cid, ahora): continue
-            acc = get(f"https://{ruta}.api.riotgames.com/riot/account/v1/accounts/by-puuid/{e['puuid']}", ttl=7 * DIA, riot=True) or {}
-            quien = f"{acc.get('gameName', '?')}#{acc.get('tagLine', '?')} ({plat.upper()}, #{puesto} Challenger, {e['leaguePoints']} LP)"
+            quien = f"{plat.upper()}, #{puesto} Challenger, {e['leaguePoints']} LP"  # sin nombre: a Riot le dijimos que no mostramos identidades
             ps = _partidas_de(e, plat, ruta, nombre, pos, partidas, quien)
             out += ps; hallados += bool(ps)
             if hallados >= por_region: break
@@ -226,8 +225,7 @@ def mejores(cid, nombre, pos=None, por_region=2, partidas=20, ahora=None, top_n=
         for e in lad[:60]:
             m = get(f"https://{plat}.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/{e['puuid']}/by-champion/{cid}", ttl=DIA, riot=True)
             if not m or ahora - m["lastPlayTime"] / 1000 > 14 * DIA: continue
-            acc = get(f"https://{ruta}.api.riotgames.com/riot/account/v1/accounts/by-puuid/{e['puuid']}", ttl=7 * DIA, riot=True) or {}
-            quien = f"{acc.get('gameName', '?')}#{acc.get('tagLine', '?')} ({plat}, {e['leaguePoints']} LP)"
+            quien = f"{plat.upper()}, {e['leaguePoints']} LP"
             ps = _partidas_de(e, plat, ruta, nombre, pos, partidas, quien)
             out += ps; hallados += bool(ps)
             if hallados >= por_region: break
