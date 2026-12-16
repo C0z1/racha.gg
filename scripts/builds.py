@@ -80,6 +80,13 @@ def ddragon():
     return items, runas, champs
 
 
+def campeones():
+    """[[id, nombre en español], …] de todos los campeones (Data Dragon, en caché), por nombre: el buscador de Selección."""
+    v = get("https://ddragon.leagueoflegends.com/api/versions.json", ttl=DIA)[0]
+    cs = get(f"https://ddragon.leagueoflegends.com/cdn/{v}/data/es_MX/champion.json")["data"].values()
+    return sorted(([c["id"], c["name"]] for c in cs), key=lambda x: x[1])
+
+
 def norm(s): return "".join(c for c in s.lower() if c.isalnum())
 
 

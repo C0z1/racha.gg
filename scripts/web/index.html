@@ -278,10 +278,10 @@ function champSelect0(s) {
   const d = s.draft, rec = d.recs[0], pos = ROL[d.pos] || d.pos;
   if (d.recs.length > 1)  // sin rol de los rivales: una fila por rival
     return [`<h1>Selección de campeón</h1><span class="sub">${esc(pos)} · rol de los rivales desconocido</span>
-      <div class="card">${d.recs.map(r => `<div class="fila" style="border-color:var(--line)"><b>${esc(r.rival || "?")}</b><span>${r.filas && r.filas.length ? esc(r.filas[0].champ) + " " + pct(r.filas[0].est) : "sin datos"}</span></div>`).join("")}</div>`, ""];
+      <div class="card">${d.recs.map(r => `<div class="fila" style="border-color:var(--line)"><b>${esc(r.rival || "?")}</b><span>${r.filas && r.filas.length ? esc(r.filas[0].champ) + " " + pct(r.filas[0].est) : "sin datos"}</span></div>`).join("")}</div>${otroPick(d.pos, null, s)}`, ""];
   const fi = rec.ficha;
   if (!rec.conocido || !fi) return [`<h1>Selección de campeón</h1><span class="sub">${esc(pos)} · contra ${esc(rec.rival || "?")}</span>
-      <div class="card"><b>${esc(rec.rival || "?")} no aparece en tus partidas</b><span class="sub">Va tu win rate por campeón en el rol.</span></div>`, ""];
+      <div class="card"><b>${esc(rec.rival || "?")} no aparece en tus partidas</b><span class="sub">Va tu win rate por campeón en el rol.</span></div>${otroPick(d.pos, rec.rival, s)}`, ""];
   const pq = fi.por_que, c = fi.cuidado, b = rec.build_dict, wr = s.rango && s.rango.n ? s.rango.wr / 100 : null;
   const main = `
   <div><h1>Selección de campeón</h1><span class="sub">${d.previa ? "Vista previa contra tu rival más frecuente · " : d.probable ? "Rival de línea probable (Riot oculta los roles enemigos) · " : ""}${esc(pos)} · ${esc(fi.champ)} contra ${esc(fi.rival)}</span></div>
@@ -296,6 +296,7 @@ function champSelect0(s) {
       <div class="seis" role="img" aria-label="Del nivel 1 al 6: juega seguro hasta el 6">${[1, 2, 3, 4, 5].map(k => `<span>${k}</span>`).join("")}<span class="meta6">6</span></div>
       <span class="pie">${c.muertes6 != null ? `Mueres antes del 6: <b>${c.muertes6.toFixed(1)}</b> por partida vs él${c.ref.muertes6 != null ? ` (tu media ${c.ref.muertes6.toFixed(1)})` : ""}` : "Juega seguro hasta el 6."}</span></div>
   </div>
+  ${otroPick(d.pos, fi.rival, s)}
   <div class="card" style="gap:14px"><div class="cab2"><h2>Tu plan con ${esc(fi.champ)}</h2><span class="sub" style="font-size:13px">${fi.reglas.length} reglas · la más urgente, arriba</span></div>
     ${plan(fi.reglas).map(reglaPlan).join("")}
   </div>
@@ -1143,6 +1144,39 @@ function matchupCard(fi, pos, s) {  // muchas partidas Master+: datos histórico
       ${mu.primer ? `<span class="sub" style="font-size:13px">Primer ítem: <b style="color:var(--txt)">${esc(mu.primer.nombre)}</b> ${pct(mu.primer.wr)} (n=${mu.primer.n})</span>` : ""}
       ${mu.pagina && s.fase === "ChampSelect" && !(s.mi_pick && s.mi_pick.fijo) ? `<button class="btn2" data-champ="${esc(fi.champ)}" data-pos="${esc(pos)}" data-rival="${esc(fi.rival)}" onclick="ponerRunas(this.dataset.champ,this.dataset.pos,this.dataset.rival)">Poner las runas del matchup</button>
         <span class="sub" style="font-size:13px" role="status" aria-live="polite">${esc(runasMsg)}</span>` : ""}</div></div>`;
+}
+let CAMPEONES = null, otro = null;  // [[id, nombre]] de Data Dragon; otro = {clave, champ, d} del campeón que buscaste
+function otroPick(pos, rival, s) {  // «Otro campeón»: cualquiera contra tu rival, no solo el que recomienda Racha
+  const clave = pos + "|" + (rival || "");
+  if (otro && otro.clave !== clave) otro = null;  // otro rival u otro rol: la búsqueda vieja ya no aplica
+  if (!CAMPEONES) { CAMPEONES = []; fetch("/api/campeones").then(r => r.json()).then(cs => { CAMPEONES = cs; v = -1; tick(); }).catch(() => {}); }
+  const d = otro && otro.d, b = d && d.build, tu = d && d.tu, nom = d ? (CAMPEONES.find(c => c[0] === d.champ) || [d.champ, d.champ])[1] : "";
+  const vd = x => `${x[0]}-${x[1] - x[0]}`;
+  return `<div class="card" style="gap:12px"><div class="cab2"><h2>Otro campeón</h2><span class="sub" style="font-size:12px">cualquiera contra ${esc(rival || "tu rival")}</span></div>
+    <input list="campeones-dl" aria-label="Buscar campeón" placeholder="Escribe un campeón…" autocomplete="off" value="${esc(nom)}" data-pos="${esc(pos)}" data-rival="${esc(rival || "")}" onchange="verOtro(this)"
+      style="height:40px;background:var(--dark3);border:1px solid var(--soft);border-radius:10px;color:var(--txt);padding:8px 10px;font:inherit">
+    <datalist id="campeones-dl">${CAMPEONES.map(c => `<option value="${esc(c[1])}">`).join("")}</datalist>
+    ${otro && !d ? '<span class="sub" role="status">Buscando…</span>' : ""}
+    ${d ? `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${img("champion", d.champ, "ico40", nom)}
+      <div style="display:flex;flex-direction:column;gap:2px"><b>${esc(nom)}${rival ? " contra " + esc(rival) : ""}</b>
+        <span class="sub" style="font-size:13px">${!tu || !tu.rol[1] ? `Sin partidas tuyas con ${esc(nom)} en ${esc(ROL[pos] || pos)}` : `Tú: ${vd(tu.rol)} en ${esc(ROL[pos] || pos)}${rival ? ` · ${tu.vs[1] ? vd(tu.vs) : "sin partidas"} contra ${esc(rival)}` : ""}${tu.rol[1] < 5 ? " · pocas partidas, pista" : ""}`}</span></div></div>
+      ${b ? `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${(b.core || []).map(([n, p, id]) => img("item", id, "ico40", n)).join("")}
+        ${b.runa ? `<span class="sub" style="font-size:13px"><b style="color:var(--txt)">${esc(b.runa[0])}</b> · ${b.fuente === "riot" ? "recomendada por Riot" : (b.runa[1] != null ? pct(b.runa[1]) + " · " : "") + (b.fuente === "tu" ? "tu build" : quienBuild(b))}</span>` : ""}
+        ${b.pagina_ids && s.fase === "ChampSelect" && !(s.mi_pick && s.mi_pick.fijo) ? `<button class="btn2" style="margin-left:auto" data-champ="${esc(d.champ)}" data-pos="${esc(pos)}" onclick="ponerRunas(this.dataset.champ,this.dataset.pos)">Poner estas runas</button>` : ""}</div>`
+        : `<span class="sub" style="font-size:13px">Aún no hay build guardada de ${esc(nom)} en ${esc(ROL[pos] || pos)}.</span>`}
+      ${matchupCard({champ: d.champ, rival, matchup: d.matchup}, pos, s)}` : ""}</div>`;
+}
+async function verOtro(el) {  // elegiste un campeón en el buscador: su ficha contra tu rival
+  const q = el.value.trim().toLowerCase(), c = (CAMPEONES || []).find(x => x[1].toLowerCase() === q || x[0].toLowerCase() === q);
+  if (!c) return;
+  const pos = el.dataset.pos, rival = el.dataset.rival, clave = pos + "|" + rival;
+  otro = {clave, champ: c[0], d: null}; el.blur(); v = -1; tick();
+  try {
+    const r = await fetch(`/api/ficha?champ=${encodeURIComponent(c[0])}&pos=${encodeURIComponent(pos)}${rival ? "&rival=" + encodeURIComponent(rival) : ""}`);
+    if (otro && otro.champ === c[0]) otro.d = r.ok ? await r.json() : null;
+    if (!r.ok) otro = null;
+  } catch (e) { otro = null; }
+  v = -1; tick();
 }
 let runasMsg = "";
 let ultPick;

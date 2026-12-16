@@ -2,6 +2,9 @@
 
 Una línea por versión, en palabras de jugador. Lo más nuevo arriba.
 
+## Sin publicar
+- En Selección puedes buscar cualquier campeón, no solo el que te recomienda Racha: ves tus partidas con él en el rol y contra tu rival, su build y sus runas (con botón para ponerlas) y, si hay datos, el matchup en Master+.
+
 ## 10 de diciembre de 2026 · 0.33
 - En partida, los avisos de Racha (nivel, CS al 10, muertes desde el 14, ítems del rival) ahora te dan solo el dato, sin decirte qué hacer, y al morir la franja muestra tu regla como meta («Tope 2 muertes · 14 a 25»). Los consejos se quedan en champ select y en «Tu partida» al terminar. Así cumple la regla de Riot de no dictar decisiones durante la partida.
 - En Build, las builds de los mejores ya no muestran el nombre del jugador: solo su región, su puesto y sus LP («Build de un onetrick (KR, #2 Challenger, 2000 LP)»).

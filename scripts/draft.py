@@ -268,6 +268,13 @@ def tu_regla(r, mv, mias, rival, champ):
     return out
 
 
+def historial(champ, pos, rival=None):
+    """Tus partidas con cualquier campeón en el rol, aunque no sea de tu pool: {rol: [v, n], vs: [v, n] contra ese rival}."""
+    mias = [g for g in games if g["pos"] == pos and key(g["champ"]) == key(champ)]
+    vs = [g for g in mias if rival and key(g["opp"]) == key(rival)]
+    return {"rol": [sum(g["win"] for g in mias), len(mias)], "vs": [sum(g["win"] for g in vs), len(vs)]}
+
+
 def ficha(rival, pos, champ=None):
     """Champ select en torno a un pick (por defecto el recomendado), como dict para la GUI.
     por_que: el dato que justifica el pick; cuidado: tus partidas contra ese rival en el rol (cualquier campeón tuyo) contra

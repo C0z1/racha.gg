@@ -754,6 +754,23 @@ def estado():
     with LOCK: return json.dumps(ESTADO, ensure_ascii=False, default=str)
 
 
+POSICIONES = {"TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"}
+
+
+def ficha_cualquiera(champ, pos, rival=None):
+    """{champ, pos, rival, tu, matchup, build} de cualquier campeón, aunque no sea de tu pool. tu = None sin partidas tuyas
+    leíbles (otra cuenta ajena en esta PC); matchup = None sin datos Master+ del par; build = build_para."""
+    tu = mu = None
+    if not gui.ajeno(gui.CUENTA[0]):
+        try:
+            with gui.DRAFT: import draft; tu = draft.historial(champ, pos, rival)
+        except Exception: tu = None  # sin partidas en esta carpeta: draft no carga
+    if rival:
+        try: import matchups; mu = matchups.para_ficha(champ, pos, rival)
+        except Exception: mu = None
+    return {"champ": champ, "pos": pos, "rival": rival, "tu": tu, "matchup": mu, "build": build_para(champ, pos)}
+
+
 RANGOS = {"iron", "bronze", "silver", "gold", "platinum", "emerald", "diamond", "master", "grandmaster", "challenger"}
 REGION = {"LA1": "LAN", "LA2": "LAS", "NA1": "NA", "BR1": "BR", "EUW1": "EUW", "EUN1": "EUNE", "KR": "KR", "JP1": "JP",
           "OC1": "OCE", "TR1": "TR", "RU": "RU", "ME1": "ME", "SG2": "SEA", "TW2": "TW", "VN2": "VN"}
@@ -846,6 +863,16 @@ class H(http.server.BaseHTTPRequestHandler):
             except (ValueError, OSError) as e: msg = str(e) if isinstance(e, ValueError) else "No pude hablar con el servidor de Racha."
             pagina = f'<!doctype html><meta charset="utf-8"><title>Racha</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#24111A;color:#F2F4F7;font:600 18px Segoe UI,sans-serif"><p style="max-width:460px;text-align:center">{html.escape(msg)}</p>'
             return self.enviar(200, pagina.encode(), "text/html; charset=utf-8")
+        if self.path == "/api/campeones":  # el buscador de «Otro campeón» en Selección
+            try: import builds; cs = builds.campeones()
+            except Exception: cs = []  # sin Data Dragon: el buscador queda vacío, nada se rompe
+            return self.enviar(200, json.dumps(cs, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+        if self.path.startswith("/api/ficha?"):  # cualquier campeón contra tu rival: tu historial, el matchup Master+ y su build
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).items()}
+            champ, pos, rival = q.get("champ", ""), q.get("pos", ""), q.get("rival") or None
+            if not re.fullmatch(r"[A-Za-z]{2,30}", champ) or pos not in POSICIONES or (rival and not re.fullmatch(r"[\w' .&-]{2,30}", rival)):
+                return self.enviar(400, b"{}", "application/json")
+            return self.enviar(200, json.dumps(ficha_cualquiera(champ, pos, rival), ensure_ascii=False).encode(), "application/json; charset=utf-8")
         if self.path == "/api/tier":  # Tier list por parche: los «Tier|POS» que dejó builds.py --ladder (o bajó del backend)
             return self.enviar(200, json.dumps(tier_list(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
         if self.path == "/api/partidas":  # Partidas: el índice completo, una vez; la página filtra por cola y carga de 50 en 50
