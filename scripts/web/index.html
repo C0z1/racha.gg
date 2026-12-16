@@ -613,6 +613,16 @@ function tusErrores(V) {  // Sombra, Fase 7: el ciclo de corrección. Racha encu
     ${(c.corregidos || []).length ? `<span class="sub" style="font-size:13px;padding:0 4px">Corregido${c.corregidos.length > 1 ? "s" : ""}: ${c.corregidos.map(k => `<b style="color:var(--teal)">✓ ${esc(NOM[k] || k)}</b>`).join(" · ")} (lo evitas 8 de 10 o más)</span>` : ""}</div>`;
 }
 
+function parcheCard(p) {  // patch notes: lo que te afecta del último parche, con el enlace a la nota completa de Riot
+  if (!p) return "";
+  const ts = p.tuyos || [];
+  return `<div class="card" style="gap:10px"><div class="cab2"><h2>Parche ${esc(p.parche)}</h2><a class="sub" style="font-size:13px;color:var(--acc)" href="${esc(p.url)}" target="_blank" rel="noopener">Ver notas completas</a></div>
+    ${ts.length ? ts.map(c => `<div class="filaV oscura" style="flex-direction:column;align-items:flex-start;gap:4px">
+      <span style="display:flex;gap:10px;align-items:center">${c.seccion === "campeones" ? img("champion", c.nombre, "ico20", c.nombre) : ""}<b>${esc(c.nombre)}</b><span class="tag" style="font-size:11px;padding:2px 8px">${esc(c.por)}</span></span>
+      ${c.contexto ? `<span class="sub" style="font-size:13px">${esc(c.contexto)}</span>` : ""}
+      ${(c.detalle || []).map(d => `<span style="font-size:13px">${esc(d)}</span>`).join("")}</div>`).join("")
+    : `<span class="sub" style="font-size:14px">${p.n ? `${p.n} cambios; ninguno a tus campeones, tus rivales frecuentes ni los ítems de tus builds.` : "No se pudo leer el detalle: está en las notas completas."}</span>`}</div>`;
+}
 function inicio(s) {  // ritual de sesión: racha, regla de hoy, sesión y un botón; rango, pick de hoy, oro y atajos al costado
   const R = s.rendimiento, t = R && R.tilt, ps = R ? R.resumen.partidas : [], [id, ...resto] = String(s.perfil || "").split(" · ");
   const nombre = id.includes("#") ? id.split("#")[0] : "", cliente = enCliente(s.fase);
@@ -656,6 +666,7 @@ function inicio(s) {  // ritual de sesión: racha, regla de hoy, sesión y un bo
   ${pasos}
   ${descanso}
   ${regla}
+  ${parcheCard(s.parche)}
   ${tusErrores(VS(s))}
   ${racha ? `<div class="dos" style="align-items:stretch">${racha}${sesion}</div>` : sesion}
   ${s.rendimiento ? `<button class="btn principal" style="align-self:flex-start" onclick="ver('draft')">Empezar a subir</button>` : ""}`;

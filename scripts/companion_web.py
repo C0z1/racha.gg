@@ -472,6 +472,37 @@ ACTUALIZANDO = threading.Lock()  # una sola búsqueda/descarga/instalación a la
 BUSCAR_CADA = 1800  # s: una versión publicada aparece sin reiniciar Racha
 
 
+def parche_tuyo():
+    """{parche, url, n, tuyos} del último parche: lo que cambió de tus campeones (5+ partidas en un rol), tus 8 rivales más
+    frecuentes y los ítems de tus builds (parche.py). None sin red la primera vez o sin partidas leíbles."""
+    import collections, builds, parche
+    d = parche.ultimo()
+    if not d: return None
+    pool, rivales, cores = set(), [], set()
+    if not gui.ajeno(gui.CUENTA[0]):
+        try:
+            with gui.DRAFT:
+                import draft
+                pares = [(c, pos) for pos in POSICIONES for c in draft.pool(pos)]
+                rivales = [o for o, _ in collections.Counter(g["opp"] for g in draft.games if g["opp"] != "?").most_common(8)]
+            pool = {c for c, _ in pares}
+            for c, pos in pares: cores |= {x[2] for x in (builds.guardado_dict(c, pos) or {}).get("core") or [] if len(x) > 2}
+        except Exception: pass  # sin partidas: el parche igual, sin «lo tuyo»
+    try: campeones, rivales, items = parche.intereses(pool, rivales, cores)
+    except Exception: campeones, items = list(pool), []  # sin Data Dragon: los nombres de la API (casi siempre iguales)
+    return {"parche": d["parche"], "url": d["url"], "n": len(d["cambios"]), "tuyos": parche.relevantes(d["cambios"], campeones, rivales, items)}
+
+
+def vigilar_parche(cada=6 * 3600):
+    """El resumen del parche al arrancar y cada 6 h (la página de Riot se mira a lo más cada 6 h; cada nota, una vez)."""
+    while True:
+        try: p = parche_tuyo()
+        except Exception: p = None
+        if p:
+            with LOCK: ESTADO.update(parche=p, v=ESTADO["v"] + 1)
+        time.sleep(cada)
+
+
 def vigilar_version(cada=BUSCAR_CADA):
     """Busca versión nueva al arrancar y cada `cada` s (nadie tiene que instalar a mano)."""
     while True:
@@ -1080,6 +1111,7 @@ def main(argv=None):
     if "--demo" not in argv: threading.Thread(target=vigilar_cuenta, args=(q,), daemon=True).start()
     if unico:  # solo el Racha real: ni la demo ni las pruebas salen a internet ni descargan
         threading.Thread(target=vigilar_version, daemon=True).start(); threading.Thread(target=bajador, daemon=True).start()
+        threading.Thread(target=vigilar_parche, daemon=True).start()  # patch notes: lo que te afecta
         threading.Thread(target=primera_vez, daemon=True).start()  # lo primero al abrir: tu historial completo, si falta
     threading.Thread(target=demo if "--demo" in argv else gui.trabajador, args=(q,), daemon=True).start()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
