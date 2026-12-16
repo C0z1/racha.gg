@@ -2,7 +2,7 @@
 
 Una línea por versión, en palabras de jugador. Lo más nuevo arriba.
 
-## Sin publicar
+## 16 de diciembre de 2026 · 0.34
 - «Poner runas solas al fijar» ahora viene apagado: si lo quieres, actívalo en Ajustes. Racha solo pone runas cuando tú lo pides.
 - Tus runas en Selección ahora se ven con sus íconos y nombres (pasa el mouse para leer qué hace cada una) y con «Cómo se juega esta página»: qué buscan sus dos árboles, qué hace la runa clave, en qué niveles te favorece el matchup en Master+ y cómo te ha ido contra ese rival.
 - Reglas contra tu rival: en Selección, la tarjeta «Contra (rival)» te dice qué te cuesta en ese matchup (muertes antes del 6, nivel al 6 o CS al 14 comparados con tu media), sacado de tus partidas contra él, contra su clase o, si no hay, de partidas Master+. En partida se ve como dato con tu número de ahora, la franja lo muestra al empezar cada fase y «Fase» pasa a mostrar quién gana cada ventana de nivel.
