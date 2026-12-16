@@ -7,6 +7,7 @@ const json = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), {sta
 const ahora = () => Math.floor(Date.now() / 1000);
 const lista = s => (s || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
 const CLAVE = /^[A-Za-z' .&]{2,30}\|[A-Z]{3,7}$/;  // «Campeón|POSICIÓN»
+const CLAVE_M = /^([A-Za-z' .&]{2,30}\|[A-Z]{3,7}\|[A-Za-z' .&]{2,30}|_parches)$/;  // «Campeón|POSICIÓN|Rival»
 const NOMBRE = /^[a-z0-9_-]{2,24}$/;
 const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})*\.[a-z]{2,24}$/;  // con dominio y TLD: «a@b» no pasa
 
@@ -55,7 +56,7 @@ async function cuerpo(request) { try { return await request.json(); } catch { re
 export async function extra(request, env, url, quienEs) {
   // Rutas /v1/builds, /v1/reporte, /v1/ping y /v1/admin/…; null si no son de aquí
   const ruta = url.pathname, m = request.method, DB = env.DB;
-  if (!/^\/v1\/(builds|reporte|ping|admin|grupo)(\/|$)/.test(ruta)) return null;
+  if (!/^\/v1\/(builds|matchups|reporte|ping|admin|grupo)(\/|$)/.test(ruta)) return null;
   const q = await quien(request, env, quienEs);
   if (!q) return json({error: "código de acceso inválido"}, 401);
 
@@ -85,6 +86,10 @@ export async function extra(request, env, url, quienEs) {
     const f = CLAVE.test(clave) && await DB.prepare("SELECT datos, ts FROM builds WHERE clave = ?").bind(clave).first();
     return f ? json({clave, ts: f.ts, datos: JSON.parse(f.datos)}) : json({error: "sin build todavía"}, 404);
   }
+  if (ruta === "/v1/matchups/_todas" && m === "GET") {  // matchups.bajar: los del rastreo Master+ en una consulta
+    const {results} = await DB.prepare("SELECT clave, datos, ts FROM matchups ORDER BY clave").bind().all();
+    return json((results || []).map(r => ({clave: r.clave, ts: r.ts, datos: JSON.parse(r.datos)})));
+  }
   const anon = (await sha256("racha:" + q.id)).slice(0, 16);  // para los límites: no se guarda quién es
   if (ruta === "/v1/reporte" && m === "POST" && await limite(env, "reporte:" + anon, 10, 86400)) return json({error: "ya mandaste muchos reportes hoy"}, 429);
   if (ruta === "/v1/ping" && m === "POST" && await limite(env, "ping:" + anon, 3, 3600)) return json({ok: true, ignorado: true});
@@ -112,7 +117,7 @@ export async function extra(request, env, url, quienEs) {
     return json({ok: true});
   }
 
-  if (!ruta.startsWith("/v1/admin/") && !(ruta === "/v1/builds" && m === "PUT")) return json({error: "no existe"}, 404);
+  if (!ruta.startsWith("/v1/admin/") && !(["/v1/builds", "/v1/matchups"].includes(ruta) && m === "PUT")) return json({error: "no existe"}, 404);
   if (!q.admin) return json({error: "solo el admin"}, 403);
   if (ruta === "/v1/builds" && m === "PUT") {  // builds.py --subir: {«Campeón|POS»: datos, …}
     const d = await cuerpo(request);
@@ -120,6 +125,14 @@ export async function extra(request, env, url, quienEs) {
     if (!pares || pares.length > 300 || !pares.every(([k, v]) => CLAVE.test(k) && JSON.stringify(v).length < 20000)) return json({error: "builds inválidas"}, 400);
     const t = ahora();  // en lote: D1 gratis corta cerca de 50 consultas sueltas por invocación
     await DB.batch(pares.map(([k, v]) => DB.prepare("INSERT OR REPLACE INTO builds (clave, datos, ts) VALUES (?, ?, ?)").bind(k, JSON.stringify(v), t)));
+    return json({ok: true, n: pares.length});
+  }
+  if (ruta === "/v1/matchups" && m === "PUT") {  // matchups.py --subir: {«Campeón|POS|Rival»: resumen, «_parches»: […]}
+    const d = await cuerpo(request);
+    const pares = d && typeof d === "object" && !Array.isArray(d) ? Object.entries(d) : null;
+    if (!pares || pares.length > 300 || !pares.every(([k, v]) => CLAVE_M.test(k) && JSON.stringify(v).length < 20000)) return json({error: "matchups inválidos"}, 400);
+    const t = ahora();
+    await DB.batch(pares.map(([k, v]) => DB.prepare("INSERT OR REPLACE INTO matchups (clave, datos, ts) VALUES (?, ?, ?)").bind(k, JSON.stringify(v), t)));
     return json({ok: true, n: pares.length});
   }
   if (ruta === "/v1/admin/invitados" && m === "GET") {
@@ -137,6 +150,9 @@ export async function extra(request, env, url, quienEs) {
   }
   if (ruta.startsWith("/v1/admin/invitados/") && m === "DELETE") {
     let nombre; try { nombre = decodeURIComponent(ruta.slice(20)); } catch { return json({error: "no existe"}, 404); }
+    const inv = await DB.prepare("SELECT email FROM invitados WHERE nombre = ?").bind(nombre).first();
+    if (inv && inv.email && !lista(env.GOOGLE_EMAILS).includes(String(inv.email).toLowerCase()))  // su sesión de Google ya no vale
+      await DB.prepare("DELETE FROM sesiones WHERE google_sub IN (SELECT google_sub FROM usuarios WHERE lower(email) = lower(?))").bind(inv.email).run();
     await DB.prepare("DELETE FROM invitados WHERE nombre = ?").bind(nombre).run();
     return json({ok: true});
   }

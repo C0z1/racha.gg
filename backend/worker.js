@@ -2,7 +2,7 @@
 // - La key de Riot vive como secreto del Worker (RIOT_KEY); nunca va en el .exe ni en el repo.
 // - Solo entra quien trae un código de acceso válido (secreto ACCESOS = «nombre:código,nombre:código»): comunidad
 //   pequeña y privada, como pide Riot para una Personal API Key.
-// - Solo deja pasar las 4 consultas que usa la app (cuenta, ids de partidas, partida/timeline, liga).
+// - Solo deja pasar las consultas que usa la app (cuenta, ids de partidas, partida/timeline, liga, partida en vivo, maestría).
 // - Las partidas y timelines no cambian: se guardan en la caché del borde y casi no gastan key.
 
 import {cuenta, usuarioDeSesion} from "./cuenta.js";
@@ -18,6 +18,7 @@ const PERMITIDO = [
   [new RegExp(`^/lol/match/v5/matches/${ID}(/timeline)?$`), RUTEO, 30 * 86400],  // inmutables
   [new RegExp(`^/lol/league/v4/entries/by-puuid/${ID}$`), PLATAFORMAS, 300],
   [new RegExp(`^/lol/spectator/v5/active-games/by-summoner/${ID}$`), PLATAFORMAS, 60],  // los 10 de tu partida (vista En partida)
+  [new RegExp(`^/lol/champion-mastery/v4/champion-masteries/by-puuid/${ID}/top$`), PLATAFORMAS, 86400],  // campeón principal de los 10
 ];
 const PARAMS = new Set(["start", "count", "queue", "type", "startTime", "endTime"]);
 

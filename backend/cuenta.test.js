@@ -218,3 +218,24 @@ test("Sombra: el ping cuenta quién jugó con la franja Sombra (sí/no, nunca te
   const met = await (await worker.fetch(conCodigo("/v1/admin/metricas", "codigo-admin1"), env, ctx)).json();
   assert.equal(met[0].sombra, 1);
 });
+
+test("matchups: el admin los sube, cualquiera con acceso los baja; claves raras no entran", async () => {
+  const {env, ctx} = entorno(); env.ACCESOS = "cozi:codigo-admin1,beto:codigo-beto1"; env.ADMINS = "cozi";
+  const mus = {"Zeri|BOTTOM|Caitlyn": {n: 120, wr: 0.52}, "_parches": ["16.24", "16.23"]};
+  assert.equal((await worker.fetch(conCodigo("/v1/matchups", "codigo-beto1", {method: "PUT", body: mus}), env, ctx)).status, 403);
+  assert.equal((await worker.fetch(conCodigo("/v1/matchups", "codigo-admin1", {method: "PUT", body: {"Zeri|BOTTOM": {}}}), env, ctx)).status, 400);
+  assert.equal((await worker.fetch(conCodigo("/v1/matchups", "codigo-admin1", {method: "PUT", body: mus}), env, ctx)).status, 200);
+  const todas = await (await worker.fetch(conCodigo("/v1/matchups/_todas", "codigo-beto1"), env, ctx)).json();
+  assert.deepEqual(todas.map(x => [x.clave, x.datos]), [["Zeri|BOTTOM|Caitlyn", {n: 120, wr: 0.52}], ["_parches", ["16.24", "16.23"]]]);
+  assert.equal((await worker.fetch(req("/v1/matchups/_todas"), env, ctx)).status, 401);
+});
+
+test("quitar a un invitado cierra su sesión de Google", async () => {
+  const {env, ctx} = entorno({...ID, email: "carla@gmail.com", sub: "g-2"}); env.ACCESOS = "cozi:codigo-admin1"; env.ADMINS = "cozi";
+  await worker.fetch(conCodigo("/v1/admin/invitados", "codigo-admin1", {method: "POST", body: {nombre: "carla", email: "carla@gmail.com"}}), env, ctx);
+  const {token} = await (await worker.fetch(req("/v1/login", {method: "POST", body: LOGIN}), env, ctx)).json();
+  const yo = () => { const r = req("/v1/yo"); r.headers.set("authorization", "Bearer " + token); return worker.fetch(r, env, ctx); };
+  assert.equal((await yo()).status, 200);
+  assert.equal((await worker.fetch(conCodigo("/v1/admin/invitados/carla", "codigo-admin1", {method: "DELETE"}), env, ctx)).status, 200);
+  assert.equal((await yo()).status, 401);
+});

@@ -36,6 +36,11 @@ CREATE TABLE IF NOT EXISTS builds (
   datos TEXT NOT NULL,           -- JSON del resumen de la build de los onetricks del top
   ts    INTEGER
 );
+CREATE TABLE IF NOT EXISTS matchups (  -- v0.34: matchups Master+ compartidos (migraciones/005_matchups.sql)
+  clave TEXT PRIMARY KEY,        -- «Campeón|POSICIÓN|Rival» (como matchups.json) o «_parches»
+  datos TEXT NOT NULL,
+  ts    INTEGER
+);
 CREATE TABLE IF NOT EXISTS invitados (
   nombre TEXT PRIMARY KEY,
   codigo TEXT NOT NULL UNIQUE,   -- código de acceso (también sirve sin Google)

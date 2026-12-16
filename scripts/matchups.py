@@ -3,6 +3,7 @@ gana cada ventana de nivel en la línea, el oro por minuto, el WR del matchup y 
   python scripts/matchups.py --pool                 rastrea tu pool (necesita RIOT_KEY; reanudable)
   python scripts/matchups.py --campeon Zeri --pos BOTTOM --jugadores 60
   python scripts/matchups.py --agregar              rehace datos/meta/matchups.json desde las filas
+  python scripts/matchups.py --subir                (admin) sube matchups.json al backend, para todos
 Solo se guardan filas de ~1 KB por partida (sin crudos ni nombres de jugadores). Las frases son datos históricos, nunca
 órdenes (Riot: no dictar decisiones)."""
 import argparse, collections, json, math, os, pathlib, statistics as st, sys
@@ -238,15 +239,52 @@ def rehacer():
     return d
 
 
+def subir():
+    """Admin: sube matchups.json (los que pasan el mínimo de partidas y «_parches») al backend, en lotes. Devuelve cuántos."""
+    import builds
+    try: d = json.loads(SALIDA.read_text(encoding="utf-8"))
+    except (OSError, ValueError): return 0
+    mus = {k: v for k, v in d.items() if k == "_parches" or (k.count("|") == 2 and isinstance(v, dict) and v.get("n", 0) >= MIN_PARTIDAS)}
+    ks = sorted(mus)
+    for i in range(0, len(ks), 20):  # el Worker corta en 64 KB por petición (~2 KB por matchup con sus estilos)
+        builds._backend("PUT", "/v1/matchups", {k: mus[k] for k in ks[i:i + 20]})
+    return len(mus) - ("_parches" in mus)
+
+
+def bajar():
+    """Los matchups que subió el admin, mezclados en matchups.json sin pisar los que rastreaste tú con tu key: así un
+    amigo sin key también ve el matchup Master+. Devuelve cuántos bajó; un fallo no tumba nada."""
+    import builds, urllib.error
+    try: d = json.loads(SALIDA.read_text(encoding="utf-8"))
+    except (OSError, ValueError): d = {}
+    if not isinstance(d, dict): d = {}
+    try:
+        bajadas, n = d.get("_bajadas") or {}, 0
+        for m in builds._backend("GET", "/v1/matchups/_todas") or []:
+            k = m.get("clave", "")
+            if k == "_parches":
+                if not d.get("_parches") or "_parches" in bajadas: d["_parches"] = m.get("datos") or []; bajadas[k] = m.get("ts") or 0
+                continue
+            if k in d and k not in bajadas or bajadas.get(k, -1) >= (m.get("ts") or 0): continue  # el propio o ya al día
+            if isinstance(m.get("datos"), dict): d[k] = m["datos"]; bajadas[k] = m.get("ts") or 0; n += 1
+    except (OSError, ValueError, AttributeError, urllib.error.URLError): return 0
+    if n:
+        d["_bajadas"] = bajadas
+        META.mkdir(parents=True, exist_ok=True)
+        tmp = SALIDA.with_suffix(".tmp"); tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8"); tmp.replace(SALIDA)
+    return n
+
+
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(); p.add_argument("--campeon"); p.add_argument("--pos", default="MIDDLE")
-    p.add_argument("--jugadores", type=int, default=60); p.add_argument("--pool", action="store_true"); p.add_argument("--agregar", action="store_true")
+    p.add_argument("--jugadores", type=int, default=60); p.add_argument("--pool", action="store_true"); p.add_argument("--agregar", action="store_true"); p.add_argument("--subir", action="store_true")
     a = p.parse_args(argv)
     if a.pool or a.campeon:
         import draft
         objetivos = [(a.campeon, a.pos)] if a.campeon else [(c, a.pos) for c in draft.pool(a.pos)]
         for c, pos in objetivos: print(c, pos, "filas nuevas:", rastrear(c, pos, a.jugadores), flush=True)
+    if a.subir: print(subir(), "matchups subidos al backend"); return
     d = rehacer(); print(len(d) - 1, "matchups en", SALIDA)
 
 

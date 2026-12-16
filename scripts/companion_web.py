@@ -677,6 +677,8 @@ def builds_del_backend(cada=3600):
     BAJADA[0] = time.time()
     try: builds.bajar()
     except Exception: pass
+    try: import matchups; matchups.bajar()  # el matchup Master+ también para quien no tiene key
+    except Exception: pass
     try: admin = companion.backend("GET", "/v1/admin/invitados", base=gui.REPO)
     except Exception: admin = None  # 403 = no eres admin; sin red, igual
     try: grupo = companion.backend("GET", "/v1/grupo", base=gui.REPO)

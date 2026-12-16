@@ -71,3 +71,10 @@ test("la key del secreto se limpia (un salto de línea de la terminal no la romp
   await worker.fetch(pedir("/v1/riot/americas/lol/match/v5/matches/LA1_2"), e.env, e.ctx);
   assert.equal(e.llamadas[0][1].headers["X-Riot-Token"], "RGAPI-x");
 });
+
+test("maestría top de los 10: solo por plataforma", () => {
+  const d = p => destino(new URL("https://racha.test" + p));
+  assert.equal(d("/v1/riot/la1/lol/champion-mastery/v4/champion-masteries/by-puuid/abc/top?count=1")[0],
+    "https://la1.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/abc/top?count=1");
+  assert.equal(d("/v1/riot/americas/lol/champion-mastery/v4/champion-masteries/by-puuid/abc/top"), null);
+});
