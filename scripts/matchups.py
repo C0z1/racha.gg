@@ -187,6 +187,24 @@ def para_ficha(a, pos, b, archivo=None):
             "pagina": pagina_lcu(m), "estilos": [{**e, "nombre": " · ".join(nom_r(int(x)) for x in e["id"].split("-"))} for e in m.get("estilos") or []]}
 
 
+def vivo(a, pos, b, archivo=None):
+    """La vista Rival de la franja: {rival, n, ventanas: [{nom, pct, lado}], runa, primer} o None sin datos suficientes.
+    pct = % de las muertes de línea de esa ventana que gana A (None con menos de 50); lado «tu»/«el» solo si el intervalo
+    de Wilson al 99 % no cruza el 50 % (igual que las frases)."""
+    m = guardado(a, pos, b, archivo)
+    if not m: return None
+    vs = []
+    for nom, *_ in VENTANAS:
+        ka, kb = (m.get("ventanas") or {}).get(nom) or (0, 0); n = ka + kb
+        lo, hi = wilson(ka, n, Z_VENTANAS)
+        vs.append({"nom": nom, "pct": round(ka / n * 100) if n >= MIN_MUERTES else None,
+                   "lado": None if n < MIN_MUERTES else "tu" if lo > .5 else "el" if hi < .5 else None})
+    f = para_ficha(a, pos, b, archivo) or {}
+    r, p = f.get("runa"), f.get("primer")
+    return {"rival": legible(b), "n": m["n"], "ventanas": vs, "runa": f"Runa: {r['nombre']} {round(r['wr'] * 100)} %" if r else None,
+            "primer": f"Primer ítem: {p['nombre']} {round(p['wr'] * 100)} %" if p else None}
+
+
 def rastrear(campeon, pos, jugadores=60, partidas=40, regiones=None):
     """Baja partidas ranked de mains Master+ del campeón (league-v4 → maestría → match-v5 + timeline) y añade una fila
     por partida a FILAS. Reanudable: salta las partidas ya vistas. Necesita RIOT_KEY. Devuelve cuántas filas agregó."""

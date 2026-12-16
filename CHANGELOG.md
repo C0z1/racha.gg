@@ -3,6 +3,7 @@
 Una línea por versión, en palabras de jugador. Lo más nuevo arriba.
 
 ## Sin publicar
+- En partida, la franja (Ctrl+Shift+Z) trae dos vistas nuevas. **Rival**: de partidas Master+ de mains, qué lado gana más muertes de línea en cada ventana de nivel, y la runa y el primer ítem más usados. **Los 10**: cada jugador con su rango, su win rate de la temporada y su campeón principal si juega otro.
 - Patch notes en Inicio: cuando sale un parche, Racha te muestra solo lo que cambió de tus campeones, tus rivales frecuentes y los ítems de tus builds, con el enlace a las notas completas de Riot. Se revisa solo cada 6 horas.
 - En la selección de campeón, Racha se pega al costado de la ventana de LoL y la sigue cuando la mueves; se esconde si cambias de programa y se cierra al empezar la partida. Se apaga en Ajustes.
 - Arreglo: el aviso de «Tu LoL está en Pantalla completa» (con él la franja no se ve encima del juego) nunca salía en pantalla. Ahora sale arriba, también en el panel junto al cliente.

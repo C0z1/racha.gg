@@ -147,7 +147,7 @@ AJUSTES_DEF = {"overlay": True, "aviso_nivel": True, "aviso_minions": True, "avi
                "franja_por_res": {},  # posición libre por resolución: {"1920x1080": [fx, fy]}
                "franja_tam": "grande", "franja_vista": "sombra", "franja_min": False,  # modo interactivo (Ctrl+Shift+Z): vista y minimizada  # Sombra: tamaño de la franja (overlay.py: ×1, ×1.25, ×1.5)
                "franja_pos": "arriba", "franja_x": 0.22, "franja_y": 0.0}  # esquina de la franja: único ajuste que no es booleano
-OPCIONES = {"franja_pos": ("arriba", "abajo", "libre"), "franja_estilo": ("sombra", "clasica"), "franja_tam": ("normal", "grande", "muy_grande"), "franja_vista": ("sombra", "stats", "build")}  # lista blanca de los ajustes de texto
+OPCIONES = {"franja_pos": ("arriba", "abajo", "libre"), "franja_estilo": ("sombra", "clasica"), "franja_tam": ("normal", "grande", "muy_grande"), "franja_vista": ("sombra", "stats", "build", "rival", "jugadores")}  # lista blanca de los ajustes de texto
 FRACCIONES = ("franja_x", "franja_y")  # posición libre de la franja: fracción del juego (0–1), la eligió el usuario arrastrándola
 
 

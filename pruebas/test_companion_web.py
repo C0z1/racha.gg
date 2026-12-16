@@ -397,7 +397,9 @@ class Lobby(unittest.TestCase):
             w.armar_lobby(intentos=1)
             L = w.ESTADO["lobby"]
         self.assertEqual(len(L), 3); self.assertEqual(L[0]["rango"], r); self.assertIsNone(L[1]["rango"])
-        self.assertFalse(any("puuid" in j for j in L)); self.assertIn("/lol/spectator/v5/active-games/by-summoner/", be.call_args[0][1])
+        self.assertFalse(any("puuid" in j for j in L)); self.assertIn("/lol/spectator/v5/active-games/by-summoner/", be.call_args_list[0][0][1])
+        self.assertIn("/champion-mastery/v4/champion-masteries/by-puuid/", be.call_args[0][1])  # el main de cada uno (respuesta rara: None)
+        self.assertIsNone(L[0]["principal"])
 
     def test_sin_partida_reintenta_y_se_rinde(self):
         import urllib.error

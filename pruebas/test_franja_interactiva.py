@@ -43,7 +43,7 @@ class Dibujo(unittest.TestCase):
         self.assertEqual(L.pintar_stats(momentos.stats(FOTO, G, 600), "sombra").size, (L.ANCHO, L.STATS_H))
         self.assertEqual(L.pintar_build(None).size, (L.ANCHO, L.BUILD_H))
         self.assertEqual(L.pintar_mini().size, (L.MINI_W, L.MINI_H))
-        self.assertEqual([L.boton_en(x, 10) for x in (1, 60, 120, 180, 240, 339)], ["min", "sombra", "stats", "build", "ajustes", "mover"])
+        self.assertEqual([L.boton_en(x, 10) for x in (1, 50, 90, 140, 180, 230, 270, 339)], ["min", "sombra", "stats", "build", "rival", "jugadores", "ajustes", "mover"])
         self.assertIsNone(L.boton_en(100, L.BARRA)); self.assertIsNone(L.boton_en(-1, 5))
 
     def test_vistas_envuelve_solo_si_hace_falta(self):
@@ -55,6 +55,32 @@ class Dibujo(unittest.TestCase):
         self.assertEqual(overlay.vistas(e, {}, {"franja_vista": "stats"}, FOTO, False, True)["vista"], "sombra")  # clásica con atajo: solo la barra
         im = overlay.componer(v, 1.0, None, True)
         self.assertEqual(im.size, (self.L.ANCHO, self.L.BARRA + self.L.SEP + self.L.STATS_H))
+
+
+class VistasNuevas(unittest.TestCase):  # Rival (matchup Master+) y Los 10 (rango, WR y main)
+    def setUp(self):
+        try: import PIL  # noqa: F401
+        except ImportError: self.skipTest("sin Pillow")
+        import lienzo; self.L = lienzo
+
+    def test_rival_y_los_10_con_y_sin_datos(self):
+        L = self.L
+        r = {"rival": "Caitlyn", "n": 140, "ventanas": [{"nom": "1-3", "pct": 62, "lado": "tu"}, {"nom": "4-5", "pct": None, "lado": None}],
+             "runa": "Runa: Ritmo Letal 53 %", "primer": None}
+        js = [{"equipo": "mio", "yo": True, "campeon": "Zeri", "rango_corto": "D2", "wr": 54, "main": None},
+              {"equipo": "suyo", "yo": False, "campeon": "Caitlyn", "rango_corto": "M", "wr": 51, "main": "Jhin"}]
+        for im, h in ((L.pintar_rival(r), L.RIVAL_H), (L.pintar_rival(None), L.RIVAL_H), (L.pintar_jugadores(js), L.JUG_H), (L.pintar_jugadores(None), L.JUG_H)):
+            self.assertEqual(im.size, (L.ANCHO, h))
+        v = overlay.vistas({"regla": {}}, {"rival_vivo": r, "lobby": js}, {"franja_vista": "rival"}, FOTO, True, True)
+        self.assertEqual((v["vista"], v["rival"]["rival"]), ("rival", "Caitlyn"))
+        self.assertEqual(overlay.componer(v, 1.0, None, True).size, (L.ANCHO, L.BARRA + L.SEP + L.RIVAL_H))
+
+    def test_jugador_corto(self):
+        import franja
+        j = {"equipo": "suyo", "yo": False, "campeon": "Ahri", "principal": "Zed", "rango": {"tier": "DIAMOND", "division": "II", "wr": 55}}
+        self.assertEqual(franja.corto(j), {"equipo": "suyo", "yo": False, "campeon": "Ahri", "rango_corto": "D2", "wr": 55, "main": "Zed"})
+        self.assertEqual(franja.corto({**j, "principal": "Ahri", "rango": {"tier": "GRANDMASTER", "division": None}})["rango_corto"], "GM")
+        self.assertEqual(franja.corto({"equipo": "mio", "campeon": "Ahri"}), {"equipo": "mio", "yo": False, "campeon": "Ahri", "rango_corto": None, "wr": None, "main": None})
 
 
 class Sombra(unittest.TestCase):

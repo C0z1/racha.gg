@@ -174,8 +174,9 @@ def carta_alto(lineas):
 
 # Modo interactivo (Ctrl+Shift+Z): una barra de botones sobre la franja y dos vistas más (Stats y Build).
 BARRA = 26  # alto de la barra a 1080p
-BOTONES = (("min", None), ("sombra", "Sombra"), ("stats", "Stats"), ("build", "Build"), ("ajustes", "Ajustes"), ("mover", "Mover"))
+BOTONES = (("min", None), ("sombra", "Sombra"), ("stats", "Stats"), ("build", "Build"), ("rival", "Rival"), ("jugadores", "Los 10"), ("ajustes", "Ajustes"), ("mover", "Mover"))
 STATS_H, BUILD_H, MINI_W, MINI_H = 124, 92, 70, 26
+RIVAL_H, JUG_H = 112, 124  # vistas Rival (matchup Master+ por ventana de nivel) y Los 10 (rango, WR y main)
 
 
 def boton_en(x, y):
@@ -205,7 +206,7 @@ def pintar_barra(vista, minimizada, esc=1.0):
         txt = txt or ("Mostrar" if minimizada else "Ocultar")
         activa = clave == vista and not minimizada
         if activa: d.rounded_rectangle((k(i * w + 3), k(4), k((i + 1) * w - 3), k(BARRA - 4)), radius=k(6), fill=ROSA + (90,))
-        d.text((k((i + 0.5) * w), k(BARRA / 2)), txt, font=_fuente(k(10)), fill=(TXT if activa else GRIS) + (255,), anchor="mm")
+        d.text((k((i + 0.5) * w), k(BARRA / 2)), txt, font=_fuente(k(9)), fill=(TXT if activa else GRIS) + (255,), anchor="mm")
     return _fin(im, ANCHO, BARRA, esc)
 
 
@@ -256,3 +257,53 @@ def pintar_build(b, esc=1.0, icono=None):
     if (a := next((it for it in b["items"] if it["actual"]), None)):
         d.text((k(14 + 3 * 56 + 4), k(54)), a["nombre"], font=_fuente(k(12)), fill=TXT + (255,), anchor="lm")
     return _fin(im, ANCHO, BUILD_H, esc)
+
+
+def _caja(h, esc):
+    im, d, k = _base(ANCHO, h, esc)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=k(14), fill=FONDO, outline=ROSA + (89,), width=max(1, k(1)))
+    return im, d, k
+
+
+def pintar_rival(r, esc=1.0):
+    """La vista Rival: de partidas Master+ de mains, qué parte de las muertes de línea gana cada lado en cada ventana de nivel
+    (salvia si tú, oro si él, gris si es parejo o hay pocas), y la runa y el primer ítem que más se usan. Datos, no órdenes."""
+    im, d, k = _caja(RIVAL_H, esc)
+    if not r:
+        d.text((k(ANCHO / 2), k(RIVAL_H / 2)), "Sin datos Master+ de este matchup", font=_fuente(k(12)), fill=GRIS + (255,), anchor="mm")
+        return _fin(im, ANCHO, RIVAL_H, esc)
+    d.text((k(14), k(14)), f"vs {r['rival']}", font=_fuente(k(12)), fill=TXT + (255,), anchor="lm")
+    d.text((k(ANCHO - 14), k(14)), f"mains Master+ · {r['n']} partidas", font=_fuente(k(10)), fill=GRIS + (255,), anchor="rm")
+    w = (ANCHO - 28) / max(1, len(r["ventanas"]))
+    for i, v in enumerate(r["ventanas"]):
+        x0, x1 = k(14 + i * w + 2), k(14 + (i + 1) * w - 2)
+        col = SALVIA if v["lado"] == "tu" else ORO if v["lado"] == "el" else GRIS
+        d.text(((x0 + x1) / 2, k(34)), f"Nv {v['nom']}", font=_fuente(k(10)), fill=GRIS + (255,), anchor="mm")
+        d.rounded_rectangle((x0, k(44), x1, k(64)), radius=k(5), fill=col + (60,), outline=col + (200,), width=max(1, k(1)))
+        d.text(((x0 + x1) / 2, k(54)), "—" if v["pct"] is None else f"{v['pct']}%", font=_fuente(k(11)), fill=TXT + (255,), anchor="mm")
+    y = 80
+    for etq in (r.get("runa"), r.get("primer")):
+        if etq: d.text((k(14), k(y)), etq, font=_fuente(k(11)), fill=TXT + (255,), anchor="lm"); y += 16
+    return _fin(im, ANCHO, RIVAL_H, esc)
+
+
+def pintar_jugadores(js, esc=1.0, icono=None):
+    """La vista Los 10: tu equipo a la izquierda y el suyo a la derecha; campeón, rango corto y WR de la temporada, y su main
+    (retrato chico al final) si no es el campeón que juega. Tú en rosa. Todo es público (la partida ya empezó)."""
+    im, d, k = _caja(JUG_H, esc)
+    if not js:
+        d.text((k(ANCHO / 2), k(JUG_H / 2)), "Cargando los 10 jugadores…", font=_fuente(k(12)), fill=GRIS + (255,), anchor="mm")
+        return _fin(im, ANCHO, JUG_H, esc)
+    d.text((k(14), k(13)), "Tu equipo", font=_fuente(k(10)), fill=GRIS + (255,), anchor="lm")
+    d.text((k(ANCHO / 2 + 8), k(13)), "Rivales", font=_fuente(k(10)), fill=GRIS + (255,), anchor="lm")
+    for col in (0, 1):
+        if any(j.get("main") for j in js if j.get("equipo") == ("mio", "suyo")[col]):
+            d.text((k(14 + col * (ANCHO / 2 - 6) + 147), k(13)), "main", font=_fuente(k(9)), fill=GRIS + (255,), anchor="mm")
+    for col, equipo in enumerate(("mio", "suyo")):
+        for i, j in enumerate([j for j in js if j.get("equipo") == equipo][:5]):
+            x, y = k(14 + col * (ANCHO / 2 - 6)), k(31 + i * 19)
+            d.text((x, y), str(j.get("campeon") or "?")[:11], font=_fuente(k(11)), fill=(ROSA2 if j.get("yo") else TXT) + (255,), anchor="lm")
+            extra = " · ".join(t for t in (j.get("rango_corto"), f"{j['wr']}%" if j.get("wr") is not None else None) if t)
+            d.text((x + k(74), y), extra or "—", font=_fuente(k(10)), fill=GRIS + (255,), anchor="lm")
+            if j.get("main"): im.alpha_composite(_retrato(j["main"], k(15), icono), (round(x + k(140)), round(y - k(7.5))))
+    return _fin(im, ANCHO, JUG_H, esc)

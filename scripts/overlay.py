@@ -573,7 +573,7 @@ def correr(leer, seguir, x=0.22, y=6, registrar=lambda txt: None, icono=None, gu
     def clic(clave):  # un botón de la barra (modo atajo)
         aj = (leer() or {}).get("ajustes") or {}
         if clave == "min": guardar("franja_min", not aj.get("franja_min"))
-        elif clave in ("sombra", "stats", "build"):
+        elif clave in ("sombra", "stats", "build", "rival", "jugadores"):
             guardar("franja_vista", clave)
             if aj.get("franja_min"): guardar("franja_min", False)
         elif clave == "ajustes": abrir("ajustes"); mov["atajo"] = False
@@ -711,6 +711,7 @@ def vistas(e, s, aj, meta, sombra, atajo):
     return {"vista": vista, "mini": mini, "barra": atajo, "sombra": e,
             "stats": momentos.stats(meta, g, meta.get("t") or 0) if vista == "stats" else None,
             "build": momentos.build(meta, meta.get("core")) if vista == "build" else None,
+            "rival": s.get("rival_vivo") if vista == "rival" else None, "jugadores": s.get("lobby") if vista == "jugadores" else None,
             "de": "sombra" if (g.get("sombra") or {}).get("alcance") == "campeon" else "sombra del rol"}
 
 
@@ -721,6 +722,8 @@ def componer(v, esc, icono, sombra):
     if v["mini"]: cuerpo = lienzo.pintar_mini(esc)
     elif v["vista"] == "stats" and v["stats"]: cuerpo = lienzo.pintar_stats(v["stats"], v["de"], esc)
     elif v["vista"] == "build": cuerpo = lienzo.pintar_build(v["build"], esc, icono)
+    elif v["vista"] == "rival": cuerpo = lienzo.pintar_rival(v["rival"], esc)
+    elif v["vista"] == "jugadores": cuerpo = lienzo.pintar_jugadores(v["jugadores"], esc, icono)
     else: cuerpo = lienzo.pintar(v["sombra"], esc, icono) if sombra else pintar(v["sombra"], esc, icono)
     if not v["barra"]: return cuerpo
     barra = lienzo.pintar_barra(v["vista"], v["mini"], esc); sep = round(lienzo.SEP * esc)

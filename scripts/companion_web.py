@@ -215,6 +215,9 @@ def feedback_fin(r):
     except Exception as x: gui.registrar_franja(f"feedback: {x!r}"); return None
 
 
+RIVAL_VIVO = [None]  # (campeón, rol, rival) de la última vista Rival armada
+
+
 def evento(e):
     """Aplica un evento de la cola (los mismos que App.evento de companion_gui) al estado."""
     tipo, s = e[0], {}
@@ -234,7 +237,8 @@ def evento(e):
         if e[1] in ("ChampSelect", "InProgress"): s["pantalla_completa"] = companion.pantalla_completa()  # la franja no se vería
         if e[1] == "InProgress" and ESTADO["ajustes"].get("overlay", True): USADO.add("overlay")
         if e[1] == "InProgress" and ESTADO["ajustes"].get("overlay", True) and ESTADO["ajustes"].get("franja_estilo") == "sombra": USADO.add("sombra")
-        if e[1] == "InProgress" and ESTADO["fase"] not in ("InProgress", "Reconnect"): s["lobby"] = None; threading.Thread(target=armar_lobby, daemon=True).start()
+        if e[1] == "InProgress" and ESTADO["fase"] not in ("InProgress", "Reconnect"):
+            s.update(lobby=None, rival_vivo=None); RIVAL_VIVO[0] = None; threading.Thread(target=armar_lobby, daemon=True).start()
         if e[1] in ("Lobby", "Matchmaking", "ReadyCheck"): s.update(aviso=None, perfil=gui.perfil(ESTADO["rango"], ESTADO["cuenta"]))
     elif tipo == "draft":
         s = {"draft": {**draft_json(e[1], e[2]), "probable": bool(e[3]) if len(e) > 3 else False}}
@@ -245,6 +249,11 @@ def evento(e):
         pausa = e[1].get("t") is not None and antes is not None and abs(e[1]["t"] - antes) <= companion.TEMBLOR
         s = {"meta": {**e[1], "texto": gui.texto_meta(e[1]), "recibido": time.time(), "pausa": pausa}}  # «recibido»: el overlay descuenta los timers
         if e[1].get("modo") != "ARAM": quizas_guion(e[1].get("campeon"), e[1].get("rival"), e[1].get("pos"))  # el rival real ya se ve en partida
+        par = (e[1].get("campeon"), e[1].get("pos"), e[1].get("rival"))
+        if all(par) and par != RIVAL_VIVO[0]:  # la vista Rival de la franja: una lectura del disco por matchup
+            RIVAL_VIVO[0] = par
+            try: import matchups; s["rival_vivo"] = matchups.vivo(*par)
+            except Exception: s["rival_vivo"] = None
     elif tipo == "fin":  # el tope de tu coach (F12) también en la línea final; y el ping sale aunque no llegue la revisión de Riot
         tope = ((((ESTADO.get("rendimiento") or {}).get("vistas") or {}).get("regla_hoy")) or {}).get("tope", 2)
         s = {"fin": {**e[1], "texto": companion.linea_fin(e[1], tope)}}
@@ -608,6 +617,15 @@ def rango_api(puuid, region):
                                        for e in es if isinstance(e, dict)]})
 
 
+def principal(puuid, region, nombres):
+    """El campeón con más maestría de ese jugador (champion-mastery top por el backend), o None."""
+    import re
+    if not puuid or not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", str(puuid)): return None
+    try: ms = companion.backend("GET", f"/v1/riot/{region}/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/top?count=1", base=gui.REPO) or []
+    except Exception: return None
+    return nombres.get(ms[0].get("championId")) if isinstance(ms, list) and ms and isinstance(ms[0], dict) else None
+
+
 def armar_lobby(intentos=4, espera=20):
     """Los 10 jugadores con su rango (vista En partida). Tu puuid sale del cliente; spectator-v5 (1 llamada) y league-v4
     (10, en serie) por el backend. Riot publica la partida unos segundos después de cargar: se reintenta."""
@@ -622,7 +640,9 @@ def armar_lobby(intentos=4, espera=20):
         try: import builds; runas = builds.ddragon()[1]
         except Exception: runas = {}
         if (js := companion.lobby(g, yo, {**gui.NOMBRES, **companion.nombres_lcu()}, runas)):
-            for j in js: j["rango"] = rango_api(j.pop("puuid"), plat); evento(("lobby", js))  # fila a fila: se ve llenarse
+            nombres = {**gui.NOMBRES, **companion.nombres_lcu()}
+            for j in js:
+                pu = j.pop("puuid"); j["rango"] = rango_api(pu, plat); j["principal"] = principal(pu, plat, nombres); evento(("lobby", js))  # fila a fila: se ve llenarse
             return
         if i < intentos - 1: time.sleep(espera)
 

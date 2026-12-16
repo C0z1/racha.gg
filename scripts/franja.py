@@ -16,8 +16,17 @@ def compacto(e):
     """Lo del estado de HTC que la franja usa (overlay.correr), sin el rendimiento entero."""
     r = e.get("rendimiento") or {}
     return {"fase": e.get("fase"), "meta": e.get("meta"), "ajustes": e.get("ajustes"), "guion": e.get("guion"), "aviso": e.get("aviso"),
-            "mover_franja": e.get("mover_franja"),
+            "mover_franja": e.get("mover_franja"), "rival_vivo": e.get("rival_vivo"), "lobby": [corto(j) for j in e.get("lobby") or []] or None,
             "rendimiento": {"vistas": {"regla_hoy": (r.get("vistas") or {}).get("regla_hoy")}, "resumen": {"racha_oro14": (r.get("resumen") or {}).get("racha_oro14")}}}
+
+
+def corto(j):
+    """Un jugador de la vista Los 10: campeón, rango corto («D2», «M», «GM»), WR de la temporada y su main si es otro."""
+    r = j.get("rango") or {}; t = str(r.get("tier") or "")
+    rc = {"MASTER": "M", "GRANDMASTER": "GM", "CHALLENGER": "C"}.get(t) or (t[:1] + str({"I": 1, "II": 2, "III": 3, "IV": 4}.get(r.get("division"), "")) if t else None)
+    main = j.get("principal")
+    return {"equipo": j.get("equipo"), "yo": bool(j.get("yo")), "campeon": j.get("campeon"), "rango_corto": rc, "wr": r.get("wr"),
+            "main": main if main and main != j.get("campeon") else None}
 
 
 def hace_falta(e):
