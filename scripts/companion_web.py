@@ -74,7 +74,8 @@ def poner_pick(mp):
     y, con «Poner runas solas al fijar», sus runas (auto_runas). El hover y la llegada del rival solo actualizan la tarjeta."""
     ant = ESTADO.get("mi_pick") or {}
     if mp and mp["fijo"] and (mp["champ"], mp["pos"], True) != (ant.get("champ"), ant.get("pos"), ant.get("fijo")) and ((mp["build"] or {}).get("pagina_ids") or mp["matchup"]):
-        threading.Thread(target=abrir, args=(URL[0], False), daemon=True).start()
+        import anclar
+        if not anclar.PANEL.vivo(): threading.Thread(target=abrir, args=(URL[0], False), daemon=True).start()  # con el panel junto al cliente, no hace falta
         if ESTADO["ajustes"].get("runas_solas", True): threading.Thread(target=auto_runas, args=(mp,), daemon=True).start()
     return {} if mp is ant or (mp is None and not ant) else {"mi_pick": mp}
 
@@ -224,6 +225,9 @@ def evento(e):
         if ESTADO["fase"] in ("InProgress", "Reconnect") and e[1] not in ("InProgress", "Reconnect"):  # «Tu última partida» = la que acaba de terminar
             threading.Thread(target=vistas_previas, args=(ESTADO.get("rendimiento"),), daemon=True).start()
         if e[1] == "ChampSelect": s.update(tablero=None, mi_pick=None, comentario=None, draft=None, fin=None, meta=None, pos=None, avisos=[], guion=None, runas_auto=None); USADO.add("champ_select")
+        if e[1] == "ChampSelect" and ESTADO["ajustes"].get("panel_cliente", True) and URL[0]:  # el panel pegado al cliente (anclar.py)
+            import anclar; anclar.PANEL.abrir(URL[0] + "#panel", gui.REPO / "datos" / "edge-panel")
+        elif e[1] != "ChampSelect": import anclar; anclar.PANEL.cerrar()  # en partida, nada de Edge abierto de más
         if e[1] == "ChampSelect" and ESTADO["fase"] != "ChampSelect":  # selección nueva: runas solas desde cero
             RUNAS.update(inicio=None, puesta=None, hechos=set()); threading.Thread(target=leer_inicio, daemon=True).start()
         if e[1] == "InProgress" and ESTADO["fase"] not in ("InProgress", "Reconnect"): s["sombra"] = None  # bitácora nueva

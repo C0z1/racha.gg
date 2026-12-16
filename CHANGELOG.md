@@ -3,6 +3,8 @@
 Una línea por versión, en palabras de jugador. Lo más nuevo arriba.
 
 ## Sin publicar
+- En la selección de campeón, Racha se pega al costado de la ventana de LoL y la sigue cuando la mueves; se esconde si cambias de programa y se cierra al empezar la partida. Se apaga en Ajustes.
+- Arreglo: el aviso de «Tu LoL está en Pantalla completa» (con él la franja no se ve encima del juego) nunca salía en pantalla. Ahora sale arriba, también en el panel junto al cliente.
 - En Selección puedes buscar cualquier campeón, no solo el que te recomienda Racha: ves tus partidas con él en el rol y contra tu rival, su build y sus runas (con botón para ponerlas) y, si hay datos, el matchup en Master+.
 
 ## 10 de diciembre de 2026 · 0.33

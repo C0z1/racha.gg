@@ -199,6 +199,12 @@ main>:nth-child(4),aside>:nth-child(4){animation-delay:.18s}main>:nth-child(5),a
 .enjuego *,.enjuego *::before,.enjuego *::after,.enjuego body::before,.enjuego body::after,
 .oculta *,.oculta *::before,.oculta *::after,.oculta body::before,.oculta body::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,body::before,body::after{animation:none!important;transition:none!important}}
+/* #panel: el panel pegado al cliente de LoL (anclar.py), angosto y sin barra lateral */
+.panel nav,.panel aside{display:none!important}
+.panel main{max-width:none;padding:16px 14px 20px;gap:14px}
+.panel .tres{grid-template-columns:1fr;gap:12px}
+.panel h1{font-size:22px}
+.panel .act{display:none}
 </style>
 </head>
 <body>
@@ -1027,6 +1033,7 @@ function ajustesV(s) {  // Ajustes_Vino: cuenta, apariencia y avisos en partida 
       ${av("aviso_regreso", "Plan de regreso", "Del min 10 al 14, si vas abajo de nivel: un consejo para igualar.")}
       ${av("aviso_pico", "Pico de poder del rival", "Cuando tu rival termina un ítem completo y te saca ventaja en ítems.")}
       <div class="cab2" style="margin-top:14px"><h2>Selección de campeón</h2></div>
+      ${fila("Panel junto al cliente", "En la selección de campeón, Racha se pega al costado de la ventana de LoL y la sigue; se esconde si cambias de programa y se cierra al empezar la partida.", tog("t-panel", aj.panel_cliente !== false, false, `ajuste('panel_cliente',${aj.panel_cliente === false})`, "Panel junto al cliente"))}
       ${fila("Poner runas solas al fijar", "Una vez, al fijar tu campeón: el estilo que elegiste la última vez o el de mejor WR. Solo en la página de Racha o en un espacio libre, nunca en la tuya, y no si ya cambiaste tus runas.", tog("t-runas", aj.runas_solas !== false, false, `ajuste('runas_solas',${aj.runas_solas === false})`, "Poner runas solas al fijar"))}
       ${"speechSynthesis" in window ? fila("Leer el draft en voz alta", "En champ select, Racha dice en voz alta sus comentarios nuevos.", tog("t-voz", aj.voz === true, false, `ajuste('voz',${aj.voz !== true})`, "Leer el draft en voz alta")) : ""}</div>
     ${ayudaV(s, aj)}
@@ -1305,6 +1312,8 @@ let elegida = location.hash.slice(1).split("&")[0] || null, ultFase;  // #vista 
 function ver(x) { elegida = x; v = -1; tick(); }
 let irVisto = null;
 
+const PANEL = location.hash.startsWith("#panel");  // la misma página, angosta, junto al cliente de LoL
+if (PANEL) document.documentElement.classList.add("panel");
 let v = -1;
 async function tick() {
   try {
@@ -1320,7 +1329,7 @@ async function tick() {
       if (mpk !== ultPick) { if ((ultPick || "").split("|")[0] !== (mp.champ || "")) runasMsg = ""; if (mp.fijo) elegida = null; ultPick = mpk; }  // otro campeón: sin el «Listo» viejo; fijaste: a la selección
       TOPE = (((s.rendimiento || {}).vistas || {}).regla_hoy || {}).tope ?? 2;
       SIN_HIST = s.rendimiento ? "" : s.descarga || "";  // F12: el tope de muertes de tu coach en toda la app
-      const vista = elegida || (s.fase === "ChampSelect" ? (s.draft ? "companion" : "draft") : EN_PARTIDA.includes(s.fase) || s.fin || s.revision ? "envivo" : "inicio");
+      const vista = PANEL ? "companion" : elegida || (s.fase === "ChampSelect" ? (s.draft ? "companion" : "draft") : EN_PARTIDA.includes(s.fase) || s.fin || s.revision ? "envivo" : "inicio");
       for (const b of VISTAS) { const e = document.getElementById("b-" + b); vista === b ? e.setAttribute("aria-current", "page") : e.removeAttribute("aria-current"); }
       const [m, a] = vista === "inicio" ? inicio(s) : vista === "draft" ? draftV(s) : vista === "envivo" ? envivo(s) : vista === "campeones" ? campeonesV(s) : vista === "tier" ? tierV(s)
         : vista === "errores" ? erroresV(s) : vista === "ajustes" ? ajustesV(s) : vista === "companion" && !s.draft ? (s.previa ? champSelect({...s, draft: s.previa}) : draftV(s)) : vista === "perfil" ? perfil(s) : vista === "partidas" ? [partidas(s), ""] : s.draft ? champSelect(s) : [otraFase(s), ""];  // el último champ select se puede volver a ver en partida
@@ -1333,8 +1342,8 @@ async function tick() {
       const rep = vista === ultVista; ultVista = vista;  // un refresco de datos en la misma vista no repite las entradas
       document.documentElement.classList.toggle("enjuego", ["GameStart", "InProgress", "Reconnect"].includes(s.fase));  // nada se mueve mientras juegas
       const pintar = () => {
-        const mn = document.getElementById("main"); mn.classList.toggle("ancho", !a); mn.classList.toggle("repinta", rep); mn.innerHTML = av + m;  // sin columna derecha (Partidas_Vino): a todo el ancho
-        const as = document.getElementById("aside"); as.classList.toggle("repinta", rep); as.innerHTML = a; as.hidden = !a;
+        const mn = document.getElementById("main"); mn.classList.toggle("ancho", !a); mn.classList.toggle("repinta", rep); mn.innerHTML = pc + av + m + (PANEL ? a : "");  // sin columna derecha (Partidas_Vino): a todo el ancho
+        const as = document.getElementById("aside"); as.classList.toggle("repinta", rep); as.innerHTML = PANEL ? "" : a; as.hidden = PANEL || !a;
         document.querySelectorAll("details").forEach(d => { if (ABIERTOS.has(d.querySelector("summary")?.textContent)) d.open = true; });
       };
       const H = document.documentElement.classList;  // transición nativa al cambiar de vista (sin CDN); nunca quieta ni en partida
