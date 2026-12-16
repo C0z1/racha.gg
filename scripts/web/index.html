@@ -1082,7 +1082,7 @@ function ajustesV(s) {  // Ajustes_Vino: cuenta, apariencia y avisos en partida 
       ${av("aviso_pico", "Pico de poder del rival", "Cuando tu rival termina un ítem completo y te saca ventaja en ítems.")}
       <div class="cab2" style="margin-top:14px"><h2>Selección de campeón</h2></div>
       ${fila("Panel junto al cliente", "En la selección de campeón, Racha se pega al costado de la ventana de LoL y la sigue; se esconde si cambias de programa y se cierra al empezar la partida.", tog("t-panel", aj.panel_cliente !== false, false, `ajuste('panel_cliente',${aj.panel_cliente === false})`, "Panel junto al cliente"))}
-      ${fila("Poner runas solas al fijar", "Una vez, al fijar tu campeón: el estilo que elegiste la última vez o el de mejor WR. Solo en la página de Racha o en un espacio libre, nunca en la tuya, y no si ya cambiaste tus runas.", tog("t-runas", aj.runas_solas !== false, false, `ajuste('runas_solas',${aj.runas_solas === false})`, "Poner runas solas al fijar"))}
+      ${fila("Poner runas solas al fijar", "Una vez, al fijar tu campeón: el estilo que elegiste la última vez o el de mejor WR. Solo en la página de Racha o en un espacio libre, nunca en la tuya, y no si ya cambiaste tus runas.", tog("t-runas", aj.runas_solas === true, false, `ajuste('runas_solas',${aj.runas_solas !== true})`, "Poner runas solas al fijar"))}
       ${"speechSynthesis" in window ? fila("Leer el draft en voz alta", "En champ select, Racha dice en voz alta sus comentarios nuevos.", tog("t-voz", aj.voz === true, false, `ajuste('voz',${aj.voz !== true})`, "Leer el draft en voz alta")) : ""}</div>
     ${ayudaV(s, aj)}
     ${coachV(s)}

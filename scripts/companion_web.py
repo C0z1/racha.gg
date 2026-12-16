@@ -107,7 +107,7 @@ def poner_pick(mp):
     if mp and mp["fijo"] and (mp["champ"], mp["pos"], True) != (ant.get("champ"), ant.get("pos"), ant.get("fijo")) and ((mp["build"] or {}).get("pagina_ids") or mp["matchup"]):
         import anclar
         if not anclar.PANEL.vivo(): threading.Thread(target=abrir, args=(URL[0], False), daemon=True).start()  # con el panel junto al cliente, no hace falta
-        if ESTADO["ajustes"].get("runas_solas", True): threading.Thread(target=auto_runas, args=(mp,), daemon=True).start()
+        if ESTADO["ajustes"].get("runas_solas", False): threading.Thread(target=auto_runas, args=(mp,), daemon=True).start()
     return {} if mp is ant or (mp is None and not ant) else {"mi_pick": mp}
 
 
