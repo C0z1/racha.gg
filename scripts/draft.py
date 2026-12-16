@@ -268,6 +268,59 @@ def tu_regla(r, mv, mias, rival, champ):
     return out
 
 
+# Reglas contra ESTE rival (nota del usuario: las de arriba son iguales contra todos). Cascada de muestras: tu campeón contra
+# él, cualquier campeón tuyo contra él (5+), contra su clase (10+), y al final el matchup Master+. Solo se dice lo que se
+# aleja de tu media del rol; muertes6 es la única medida que anticipa la siguiente partida (ANTICIPA), las demás van como pista.
+# campo: (peor que tu media y, si es diferencia contra tu rival, también abajo de él, minuto, dato con {tu}{ref}{n}{de}, consejo para champ select)
+RIVAL = {"muertes6": (lambda tu, ref: tu - ref >= .4, "6", "Antes del 6: {tu:.1f} muertes {de} (tu media {ref:.1f}) · {n} partidas",
+                      "Cuida los primeros 6 niveles: {de} mueres más pronto que en tus otras partidas."),
+         "nivel6": (lambda tu, ref: tu - ref <= -.3 and tu < 0, "6", "Al 6: {tu:+.1f} niveles {de} (tu media {ref:+.1f}) · {n} partidas",
+                    "Cuida la carrera al 6: {de} sueles llegar con nivel abajo."),
+         "cs14": (lambda tu, ref: tu - ref <= -5 and tu < 0, "14", "CS al 14: {tu:+.0f} {de} (tu media {ref:+.0f}) · {n} partidas",
+                  "Prioriza la oleada hasta el 14: {de} sueles ir abajo de CS.")}
+CORTO = {"muertes6": "Muertes al 6", "nivel6": "Nivel al 6", "cs14": "CS al 14"}  # renglón de la franja: 34 caracteres
+CLASE = {"Assassin": "asesinos", "Fighter": "luchadores", "Mage": "magos", "Marksman": "tiradores", "Support": "soportes", "Tank": "tanques"}
+
+
+def _clase(champ):
+    try: import builds; return builds.ddragon()[2].get(builds.norm(champ), (None, None, None))[2]
+    except Exception: return None  # sin Data Dragon: se salta el nivel de la clase
+
+
+def reglas_rival(champ, pos, rival, master=None):
+    """{de, n, fuente, reglas: [{campo, dato, consejo, minuto, pista, tu, ref}]} con 2 reglas como mucho, o None sin datos.
+    dato = neutro (en partida, Riot: datos y no órdenes); consejo = para champ select. master = matchups.vivo (o None)."""
+    if not rival: return None
+    rol = [g for g in games if g["pos"] == pos]
+    ref = {c: st.mean(v) for c in RIVAL if (v := [g[c] for g in rol if g.get(c) is not None])}
+    cl = _clase(rival)
+    niveles = ((f"con {champ} contra {rival}", [g for g in rol if key(g["champ"]) == key(champ) and key(g["opp"]) == key(rival)], 5),
+               (f"contra {rival}", [g for g in rol if key(g["opp"]) == key(rival)], 5),
+               (f"contra {CLASE.get(cl, 'su clase')}", [g for g in rol if cl and g["opp"] != "?" and _clase(g["opp"]) == cl], 10) if cl else ("", [], 1))
+    for de, rs, minimo in niveles:
+        if len(rs) < minimo: continue
+        out = []
+        for c, (peor, minuto, dato, consejo) in RIVAL.items():
+            v = [g[c] for g in rs if g.get(c) is not None]
+            if len(v) < minimo or c not in ref or not peor(st.mean(v), ref[c]): continue
+            tu = st.mean(v)
+            fmt = "{:.1f}" if c == "muertes6" else "{:+.1f}" if c == "nivel6" else "{:+.0f}"
+            out.append(dict(campo=c, minuto=minuto, pista=c not in ANTICIPA, tu=round(tu, 1), ref=round(ref[c], 1),
+                            corto=f"{CORTO[c]} vs él {fmt.format(tu)} · media {fmt.format(ref[c])}",
+                            dato=dato.format(tu=tu, ref=ref[c], n=len(v), de=de), consejo=consejo.format(de=de)))
+        if out: return dict(de=de, n=len(rs), fuente="tus partidas", reglas=out[:2])
+    vs = [v for v in (master or {}).get("ventanas") or [] if v.get("lado")]
+    if vs:
+        r = master["rival"]
+        return dict(de=f"Master+ contra {r}", n=master["n"], fuente="Master+", reglas=[dict(
+            campo="ventana", minuto=v["nom"], pista=False, tu=v["pct"], ref=50,
+            corto=f"Nv {v['nom']}: {'tú ganas' if v['lado'] == 'tu' else 'él gana'} {v['pct'] if v['lado'] == 'tu' else 100 - v['pct']} % · Master+",
+            dato=f"Nivel {v['nom']}: {'tú ganas' if v['lado'] == 'tu' else r + ' gana'} {v['pct'] if v['lado'] == 'tu' else 100 - v['pct']} % de las muertes de línea (Master+, {master['n']} partidas)",
+            consejo=f"De nivel {v['nom']} {'el matchup te favorece: ahí está tu ventana' if v['lado'] == 'tu' else 'el matchup favorece a ' + r + ': juega más seguro'}.")
+            for v in vs[:2]])
+    return None
+
+
 def historial(champ, pos, rival=None):
     """Tus partidas con cualquier campeón en el rol, aunque no sea de tu pool: {rol: [v, n], vs: [v, n] contra ese rival}."""
     mias = [g for g in games if g["pos"] == pos and key(g["champ"]) == key(champ)]
@@ -318,7 +371,9 @@ def ficha(rival, pos, champ=None):
     cs.sort(key=lambda x: x["est"])
     try: import matchups; mu = matchups.para_ficha(c, pos, nombre)  # de muchas partidas Master+; None sin datos
     except Exception: mu = None
-    return dict(champ=c, rival=nombre, pos=pos, por_que=por_que, cuidado=cuidado, matchup=mu, reglas=[tu_regla(r, mv, mias, nombre, c) for r in reglas(c, pos)],
+    try: import matchups; mv_ = matchups.vivo(c, pos, nombre)
+    except Exception: mv_ = None
+    return dict(champ=c, rival=nombre, pos=pos, por_que=por_que, cuidado=cuidado, matchup=mu, contra=reglas_rival(c, pos, nombre, mv_), reglas=[tu_regla(r, mv, mias, nombre, c) for r in reglas(c, pos)],
                 counters=dict(lista=cs[:3], ref=medidas(mias)))
 
 

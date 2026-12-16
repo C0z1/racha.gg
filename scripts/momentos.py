@@ -302,11 +302,15 @@ FASES = {"1": (ARRANQUE, "0–6"), "2": (360, "6–14"), "3": (840, "14–25")}
 def _fase(e, g, t):
     """El renglón al empezar cada fase de tu plan de rol (en sus primeros 20 s, una vez): «Tus victorias: 71 CS al 10»."""
     fs = (((g or {}).get("plan") or {}).get("fases")) or {}
+    rv = {}  # fase → el dato contra este rival (draft.reglas_rival): «6» y ventanas 1-3/4-5 a la 1, «14» y 6-8/9-10 a la 2
+    for r in ((g or {}).get("contra") or {}).get("reglas") or []:
+        n = int(re.match(r"\d+", str(r.get("minuto") or "0")).group(0))
+        rv.setdefault("1" if n <= 6 and r["campo"] != "ventana" or n < 6 else "2" if n <= 14 else "3", r)
     for k, (ini, nombre) in FASES.items():
-        x = fs.get(k) or fs.get(int(k))  # en JSON las llaves son texto; recién armado, números
+        x = rv.get(k) or fs.get(k) or fs.get(int(k))  # en JSON las llaves son texto; recién armado, números
         if ini <= t < ini + 20 and k not in e["fases"] and x:
             e["fases"].append(k)
-            return _cabe(plan_rol.renglon(x))
+            return _cabe(x["corto"] if "corto" in x else plan_rol.renglon(x))
     return None
 
 

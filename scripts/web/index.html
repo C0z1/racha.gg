@@ -277,6 +277,14 @@ function reglaPlan(r, i) {  // Seleccion_Vino: número, la regla con una línea 
     <span class="tuboH" style="flex:none;width:100%" role="img" aria-label="${f == null ? "sin dato" : `Cumples ${r.ok} de ${r.n}`}"><i style="width:${(f || 0) * 100}%;background:linear-gradient(90deg,${col})"></i></span></div></div>`;
 }
 
+function contraCard(fi) {  // reglas de ESTE matchup (draft.reglas_rival): consejo en champ select, con el dato que lo respalda
+  const k = fi.contra;
+  if (!k) return `<div class="card"><div class="cab2"><h2>Contra ${esc(fi.rival)}</h2><span class="sub" style="font-size:12px">sin datos suficientes</span></div>
+    <span class="sub">Aún no hay 5 partidas tuyas contra ${esc(fi.rival)} ni contra su clase, ni datos Master+ de este matchup. Valen tus reglas de siempre (abajo).</span></div>`;
+  return `<div class="card" style="gap:10px;box-shadow:0 0 0 1px var(--acc) inset"><div class="cab2"><h2>Contra ${esc(fi.rival)}</h2><span class="sub" style="font-size:12px">${esc(k.de)} · ${k.n} partidas</span></div>
+    ${k.reglas.map(r => `<div class="filaV"><span class="num amber">${esc(r.minuto)}</span><div class="txt"><b>${esc(r.consejo)}</b><small>${esc(r.dato)}${r.pista ? " · pista: pocas partidas o medida que anticipa poco" : ""}</small></div></div>`).join("")}</div>`;
+}
+
 function champSelect(s) {  // el draft en vivo arriba (bans, picks, hovers de tu equipo y el reloj) y debajo lo de tu pick
   const [m, a] = champSelect0(s), t = tableroH(s);
   const cab = t && s.crono ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">${esc(FASE_CS[s.crono.fase] || "champ select")}</span>${reloj(s)}</div>` : "";
@@ -304,6 +312,7 @@ function champSelect0(s) {
       <div class="seis" role="img" aria-label="Del nivel 1 al 6: juega seguro hasta el 6">${[1, 2, 3, 4, 5].map(k => `<span>${k}</span>`).join("")}<span class="meta6">6</span></div>
       <span class="pie">${c.muertes6 != null ? `Mueres antes del 6: <b>${c.muertes6.toFixed(1)}</b> por partida vs él${c.ref.muertes6 != null ? ` (tu media ${c.ref.muertes6.toFixed(1)})` : ""}` : "Juega seguro hasta el 6."}</span></div>
   </div>
+  ${contraCard(fi)}
   ${otroPick(d.pos, fi.rival, s)}
   <div class="card" style="gap:14px"><div class="cab2"><h2>Tu plan con ${esc(fi.champ)}</h2><span class="sub" style="font-size:13px">${fi.reglas.length} reglas · la más urgente, arriba</span></div>
     ${plan(fi.reglas).map(reglaPlan).join("")}
@@ -934,6 +943,25 @@ function lobbyCard(s) {  // los 10 de la partida: rango de Solo/Duo y win rate d
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">${col("mio", "Tu equipo")}${col("suyo", "Rivales")}</div></div>`;
 }
 
+function faseRival(s, x) {  // quién gana cada ventana de nivel en Master+ (matchups.vivo) y en cuál estás
+  const r = s.rival_vivo; if (!r || !x.rival || x.nivel == null) return "";
+  const en = v => { const [a, b] = v.nom.split(/[-+]/).map(Number); return x.nivel >= a && (!b || x.nivel <= b); };
+  return `<div class="card" style="gap:10px"><div class="cab2"><h2>Fase · por nivel</h2><span class="sub" style="font-size:12px">muertes de línea en Master+ · ${r.n} partidas</span></div>
+    <div style="display:flex;gap:6px">${r.ventanas.map(v => `<div style="flex:1;text-align:center;border-radius:8px;padding:6px 0;${en(v) ? "outline:2px solid var(--acc);" : ""}background:${v.lado === "tu" ? "rgba(168,216,192,.18)" : v.lado === "el" ? "rgba(242,196,107,.18)" : "var(--dark3)"}">
+      <span class="sub" style="font-size:12px">Nv ${esc(v.nom)}</span><br><b>${v.pct == null ? "—" : v.pct + " %"}</b></div>`).join("")}</div>
+    <span class="sub" style="font-size:12px">% que ganas tú; verde: te favorece, oro: favorece a ${esc(x.rival)}, gris: parejo o pocas.</span></div>`;
+}
+
+function contraVivo(s, x) {  // las reglas de este matchup (guion.contra) como dato, con tu número de esta partida al lado
+  const k = (s.guion || {}).contra; if (!k || !x.rival) return "";
+  const vivo = r => r.campo === "muertes6" ? (x.muertes6 != null ? `llevas ${x.muertes6}` : "")
+    : r.campo === "nivel6" ? (x.nivel != null && x.nivel_rival != null ? `ahora ${x.nivel - x.nivel_rival >= 0 ? "+" : ""}${x.nivel - x.nivel_rival}` : "")
+    : r.campo === "cs14" ? (x.cs != null && x.rival_cs != null ? `ahora ${x.cs - x.rival_cs >= 0 ? "+" : ""}${x.cs - x.rival_cs}` : "")
+    : (() => { const [a, b] = String(r.minuto).split(/[-+]/).map(Number); return x.nivel != null && x.nivel >= a && (!b || x.nivel <= b) ? "estás en esta ventana" : ""; })();
+  return `<div class="card" style="gap:10px;box-shadow:0 0 0 1px var(--acc) inset"><div class="cab2"><h2>Contra ${esc(x.rival)}</h2><span class="sub" style="font-size:12px">${esc(k.de)} · ${k.n} partidas</span></div>
+    ${k.reglas.map(r => `<div class="filaV"><span class="num amber">${esc(r.minuto)}</span><div class="txt"><b>${esc(r.dato)}</b>${vivo(r) ? `<small>${esc(vivo(r))}</small>` : ""}</div></div>`).join("")}</div>`;
+}
+
 function envivo(s) {  // EnPartida_Vino: tus reglas en esta partida con su estado en vivo; al terminar, la línea final
   const prev = !s.fin && !!(s.meta || s.ultima) && !EN_PARTIDA.includes(s.fase);  // una partida que acabó sin pantalla de fin ya no está «En partida»
   const m = prev && s.meta ? {...s.meta, recibido: null} : s.meta || (prev ? s.ultima : null), f = s.fin;  // recibido null: timers quietos
@@ -941,10 +969,10 @@ function envivo(s) {  // EnPartida_Vino: tus reglas en esta partida con su estad
   if (m && !f && m.modo === "ARAM") return envivoAram(s, m, prev);
   const x = f || m, min = x.minuto ?? 0, reglas = [];
   const est = (ok, cuando) => min < cuando ? ["▲ Ahora", "amber"] : ok ? ["✓ Lo lograste", "ok"] : ["Para trabajar", "red"];
-  if (x.nivel != null && x.nivel_rival != null) reglas.push([`Llega al 6 sin nivel abajo`, `Nivel ${x.nivel} contra ${x.nivel_rival} de ${esc(x.rival || "tu rival")}`, ...est(x.nivel >= x.nivel_rival, 6), 6]);
+  if (x.nivel != null && x.nivel_rival != null) reglas.push([`Nivel al 6 contra tu rival`, `Nivel ${x.nivel} contra ${x.nivel_rival} de ${esc(x.rival || "tu rival")}`, ...est(x.nivel >= x.nivel_rival, 6), 6]);
   if (x.cs_meta) reglas.push([`${x.cs_meta}+ minions al 10`, `${x.cs ?? "?"} CS · minuto ${min}`, ...est((x.cs ?? 0) >= x.cs_meta, 10), 10]);
   const d = f ? x.muertes14_25 : x.muertes14;
-  reglas.push([`Juega con objetivo: ${TOPE} muertes o menos del 14 al 25`, d == null ? "Cuenta desde el minuto 14." : `Llevas ${d} desde el 14 · meta: ${TOPE} o menos`,
+  reglas.push([`Muertes del 14 al 25: meta ${TOPE} o menos`, d == null ? "Cuenta desde el minuto 14." : `Llevas ${d} desde el 14 · meta: ${TOPE} o menos`,
     ...(min < 14 ? ["Después", ""] : d > TOPE ? ["Para trabajar", "red"] : min < 25 && !f ? ["▲ Ahora", "amber"] : ["✓ Lo lograste", "ok"]), 14]);
   reglas.sort((a, b) => (b[3] === "amber") - (a[3] === "amber"));
   const fase = [[0, 6, "0–6"], [6, 10, "6–10"], [10, 14, "10–14"], [14, 25, "14–25"], [25, 40, "25+"]];
@@ -956,9 +984,10 @@ function envivo(s) {  // EnPartida_Vino: tus reglas en esta partida con su estad
   ${franja(x, !!f)}
   ${(() => { const rh = (VS(s) || {}).regla_hoy; return rh ? `<div class="card" style="gap:6px;box-shadow:0 0 0 1px var(--acc) inset"><span class="sub">Tu regla de hoy · la que más te cuesta (la cumpliste ${rh.ok} de ${rh.n})</span>
     <b style="font-size:17px">${esc(rh.texto)}</b><span class="sub" style="font-size:14px">${esc(rh.numero)}</span></div>` : ""; })()}
-  <div class="card"><div class="cab2"><h2>Tus reglas en esta partida</h2><span class="sub" style="font-size:12px">la de ahora, arriba</span></div>
+  ${contraVivo(s, x)}
+  <div class="card"><div class="cab2"><h2>${(s.guion || {}).contra ? "Tus reglas de siempre" : "Tus reglas en esta partida"}</h2><span class="sub" style="font-size:12px">la de ahora, arriba</span></div>
     ${reglas.map(([t, sub, e, cls], i) => `<div class="filaV ${cls === "amber" ? "activa" : ""}"><span class="num amber">${i + 1}</span><div class="txt"><b>${t}</b><small>${sub}</small></div><span class="tag ${cls}">${e}</span></div>`).join("")}</div>
-  <div class="card" style="flex-direction:row;align-items:center;gap:20px"><h2>Fase</h2><div class="fases" style="display:flex;gap:6px;flex:1">${fase.map(([a, b, t]) => `<div style="flex:${b - a} 1 0"><span class="tuboH" style="flex:none;width:100%"><i style="width:${Math.max(0, Math.min(1, (min - a) / (b - a))) * 100}%;background:linear-gradient(90deg,${min >= a && min < b ? "#A33A63,#F8C3D6" : "#3E7A62,#A8D8C0"})"></i></span><small class="${min >= a && min < b ? "ahora" : ""}">${t}${min >= a && min < b ? " · ahora" : ""}</small></div>`).join("")}</div></div>`;
+  ${faseRival(s, x) || `<div class="card" style="flex-direction:row;align-items:center;gap:20px"><h2>Fase</h2><div class="fases" style="display:flex;gap:6px;flex:1">${fase.map(([a, b, t]) => `<div style="flex:${b - a} 1 0"><span class="tuboH" style="flex:none;width:100%"><i style="width:${Math.max(0, Math.min(1, (min - a) / (b - a))) * 100}%;background:linear-gradient(90deg,${min >= a && min < b ? "#A33A63,#F8C3D6" : "#3E7A62,#A8D8C0"})"></i></span><small class="${min >= a && min < b ? "ahora" : ""}">${t}${min >= a && min < b ? " · ahora" : ""}</small></div>`).join("")}</div></div>`}`;
   const ahora = reglas.find(r => r[3] === "amber");
   const dn = x.nivel != null && x.nivel_rival != null ? x.nivel_rival - x.nivel : 0, o = x.objetivos;
   const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
@@ -973,7 +1002,7 @@ function envivo(s) {  // EnPartida_Vino: tus reglas en esta partida con su estad
     ${obj("#A8D8C0", `Larvas y heraldo <span class="sub" style="font-size:13px">${va("larvas")} · ${va("heraldo")}</span>`, "")}
     ${obj("var(--soft)", `Barón <span class="sub" style="font-size:13px">${va("baron")}</span>`, o.baron == null ? "vivo" : min < 20 && !o.tuyos.baron && !o.rival.baron ? "desde el 20:00" : cuenta(o.baron))}</div>` : "";
   const aside = `
-  <div style="display:flex;gap:20px;align-items:center">${img("champion", x.campeon, "retrato2", x.campeon)}<div><span class="sub">Ahora</span><h2 style="font-size:30px">${ahora ? esc(ahora[0].split(":")[0]) : f ? "Revisa tu partida" : "Juega tu línea"}</h2></div></div>
+  <div style="display:flex;gap:20px;align-items:center">${img("champion", x.campeon, "retrato2", x.campeon)}<div><span class="sub">Ahora</span><h2 style="font-size:30px">${ahora ? esc(ahora[0].split(":")[0]) : f ? "Revisa tu partida" : "Fase de línea"}</h2></div></div>
   ${f || !x.kda ? "" : `<div class="est"><span class="sub">KDA</span><b style="font-size:30px">${esc(x.kda)}</b>
     <span class="sub" style="font-size:13px;display:flex;justify-content:space-between"><span>CS ${x.cs ?? "?"}${x.rival_cs != null ? " · " + esc(x.rival || "rival") + " " + x.rival_cs : ""}</span>${o ? `<span>Equipo: <b style="color:var(--txt)">${o.tuyos.kills}–${o.rival.kills}</b></span>` : ""}</span></div>
   ${f || !x.oro || x.oro.tu == null ? "" : (() => { const g = x.oro, r = v => Math.round(v / 50) * 50;  // redondeo a 50: −25 es «parejo», no «▼ −0»

@@ -164,7 +164,11 @@ def armar_guion(campeon, rival, pos):
         er = {"ciclo": V.get("ciclo_errores"), "tipos": (V.get("errores") or {}).get("tipos")}  # Fase 7: tus errores vigilados
         g = guion.armar(campeon, rival, pos or "MIDDLE", regla=rh, racha=(rh or {}).get("racha", 0), errores=er) if not gui.ajeno(gui.CUENTA[0]) else None  # tu otra cuenta usa su propio historial; uno ajeno, no
     except Exception as x: g = None; gui.registrar_franja(f"guion: {x!r}")
-    with LOCK: ESTADO.update(guion=g or {"campeon": campeon, "rival": rival, "pos": pos}, v=ESTADO["v"] + 1); GUION[0] = False
+    if g:  # reglas de este matchup (draft.reglas_rival): dato en partida; un historial ajeno no arma guion
+        try: import draft, matchups; g["contra"] = draft.reglas_rival(campeon, pos or "MIDDLE", rival, matchups.vivo(campeon, pos or "MIDDLE", rival) if rival else None)
+        except Exception: g["contra"] = None
+    g = g or {"campeon": campeon, "rival": rival, "pos": pos}
+    with LOCK: ESTADO.update(guion=g, v=ESTADO["v"] + 1); GUION[0] = False
 
 
 def quizas_guion(campeon, rival, pos):

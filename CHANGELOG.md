@@ -3,6 +3,8 @@
 Una línea por versión, en palabras de jugador. Lo más nuevo arriba.
 
 ## Sin publicar
+- Reglas contra tu rival: en Selección, la tarjeta «Contra (rival)» te dice qué te cuesta en ese matchup (muertes antes del 6, nivel al 6 o CS al 14 comparados con tu media), sacado de tus partidas contra él, contra su clase o, si no hay, de partidas Master+. En partida se ve como dato con tu número de ahora, la franja lo muestra al empezar cada fase y «Fase» pasa a mostrar quién gana cada ventana de nivel.
+- En partida, las reglas generales ya no son órdenes: dicen el dato («Nivel al 6 contra tu rival», «Muertes del 14 al 25: meta 2 o menos»).
 - En Selección (y en el panel junto al cliente) el draft en vivo va arriba de todo: bans, picks, lo que van eligiendo tus aliados y un reloj que baja cada segundo.
 - En partida, la franja (Ctrl+Shift+Z) trae dos vistas nuevas. **Rival**: de partidas Master+ de mains, qué lado gana más muertes de línea en cada ventana de nivel, y la runa y el primer ítem más usados. **Los 10**: cada jugador con su rango, su win rate de la temporada y su campeón principal si juega otro.
 - Patch notes en Inicio: cuando sale un parche, Racha te muestra solo lo que cambió de tus campeones, tus rivales frecuentes y los ítems de tus builds, con el enlace a las notas completas de Riot. Se revisa solo cada 6 horas.
