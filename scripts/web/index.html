@@ -277,8 +277,10 @@ function reglaPlan(r, i) {  // Seleccion_Vino: número, la regla con una línea 
     <span class="tuboH" style="flex:none;width:100%" role="img" aria-label="${f == null ? "sin dato" : `Cumples ${r.ok} de ${r.n}`}"><i style="width:${(f || 0) * 100}%;background:linear-gradient(90deg,${col})"></i></span></div></div>`;
 }
 
-function champSelect(s) {  // con el tablero de la selección al final (si estás en champ select)
-  const [m, a] = champSelect0(s); return [m + tableroH(s), a];
+function champSelect(s) {  // el draft en vivo arriba (bans, picks, hovers de tu equipo y el reloj) y debajo lo de tu pick
+  const [m, a] = champSelect0(s), t = tableroH(s);
+  const cab = t && s.crono ? `<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub">${esc(FASE_CS[s.crono.fase] || "champ select")}</span>${reloj(s)}</div>` : "";
+  return [cab + t + m, a];
 }
 function champSelect0(s) {
   const d = s.draft, rec = d.recs[0], pos = ROL[d.pos] || d.pos;
@@ -720,7 +722,13 @@ const FASE_CS = {PLANNING: "planeación", BAN_PICK: "bans y picks", FINALIZATION
 const ROLMIN = {TOP: "top", JUNGLE: "jungla", MIDDLE: "mid", BOTTOM: "bot", UTILITY: "support"};
 
 const draftCab = (s, pos) => `<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>Draft</h1><span class="sub">${esc(ROL[pos] || pos)} · ${s.fase === "ChampSelect" ? (FASE_CS[s.crono && s.crono.fase] || "champ select") : "vista previa: así se verá en champ select"}</span></div>
-    ${s.fase === "ChampSelect" && s.crono ? `<span style="border:1px solid var(--acc);border-radius:10px;padding:10px 16px;font-weight:700;font-size:18px" aria-label="Tiempo de la fase">${(() => { const t = Math.max(0, Math.round(s.crono.ms / 1000 - (Date.now() / 1000 - s.crono.t))); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); })()}</span>` : ""}</div>`;
+    ${reloj(s)}</div>`;
+const mmss = fin => { const t = Math.max(0, Math.round((fin - Date.now()) / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+function reloj(s) {  // el tiempo de la fase: fin = hora local en que se acaba (el setInterval de 1 s lo baja sin repintar la página)
+  if (s.fase !== "ChampSelect" || !s.crono) return "";
+  const fin = Math.round((s.crono.t + s.crono.ms / 1000) * 1000);
+  return `<span id="cs-reloj" data-fin="${fin}" style="border:1px solid var(--acc);border-radius:10px;padding:10px 16px;font-weight:700;font-size:18px" aria-label="Tiempo de la fase">${mmss(fin)}</span>`;
+}
 
 function tableroH(s) {  // bans y picks de la selección, como en el cliente (sin nombres de nadie ni hovers del rival)
   const t = s.fase === "ChampSelect" && s.tablero; if (!t) return "";
@@ -1386,6 +1394,7 @@ for (const [b, [t, p]] of Object.entries(NAV)) {
 }
 tick(); setInterval(tick, 2000);
 setInterval(() => {  // descanso: el reloj y el anillo bajan cada segundo (solo si está a la vista: un texto chico, no la ventana entera)
+  const cs = document.getElementById("cs-reloj"); if (cs) cs.textContent = mmss(+cs.dataset.fin);
   const r = document.getElementById("desc-reloj"); if (!r) return;
   const x = Math.max(0, (+r.dataset.fin - Date.now()) / 1000);
   r.textContent = `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
