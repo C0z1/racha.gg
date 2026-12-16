@@ -80,6 +80,26 @@ def ddragon():
     return items, runas, champs
 
 
+# Lo que dice el cliente de cada árbol (resumen en español): el «por qué» del estilo de juego de la página.
+ARBOLES = {8000: "ataques mejorados y daño sostenido", 8100: "daño explosivo y acceso al objetivo", 8200: "habilidades potenciadas y manejo de recursos",
+           8300: "herramientas creativas y romper reglas", 8400: "aguante y control de masas"}
+
+
+def runas_info():
+    """{id: {nombre, corto, icon}} de árboles y runas (Data Dragon es_MX, en caché). corto = primera frase del shortDesc sin HTML."""
+    v = get("https://ddragon.leagueoflegends.com/api/versions.json", ttl=DIA)[0]
+    limpio = lambda t: re.sub(r"\s+([.,:;])", r"\1", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t or ""))).strip()
+    corta = lambda t: t if len(t) <= 160 else t[:160].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    out = {}
+    for st in get(f"https://ddragon.leagueoflegends.com/cdn/{v}/data/es_MX/runesReforged.json"):
+        out[st["id"]] = {"nombre": st["name"], "corto": ARBOLES.get(st["id"], ""), "icon": st["icon"]}
+        for slot in st["slots"]:
+            for r in slot["runes"]:
+                c = limpio(r.get("shortDesc")); c = re.split(r"(?<=[.!])\s", c, 1)[0]
+                out[r["id"]] = {"nombre": r["name"], "corto": corta(c), "icon": r["icon"]}
+    return out
+
+
 def campeones():
     """[[id, nombre en español], …] de todos los campeones (Data Dragon, en caché), por nombre: el buscador de Selección."""
     v = get("https://ddragon.leagueoflegends.com/api/versions.json", ttl=DIA)[0]

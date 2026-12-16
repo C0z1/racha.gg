@@ -1243,14 +1243,21 @@ function miPick(s) {  // tu campeón en hover o fijado: sus runas arriba, con 2 
   if (ests.length) return `<div class="card" style="gap:10px"><div style="display:flex;align-items:center;gap:14px">${img("champion", p.champ, "ico40")}
     <b>${p.fijo ? "Tus runas con" : "Runas para"} ${esc(p.champ)}</b><span class="sub" style="font-size:12px;margin-left:auto">${mu ? `contra ${esc(p.rival)}: mains Master+` : b && b.fuente === "tu" ? "tu build" : "Master+"}</span></div>
     <span role="group" aria-label="Estilos de runas" style="display:flex;gap:8px;flex-wrap:wrap">${ests.map(e => `<button class="btn2" aria-pressed="${ra.estilo === e.id}" ${ra.estilo === e.id ? 'style="border-color:var(--rosa,#F28DB0)"' : ""} data-champ="${esc(p.champ)}" data-pos="${esc(p.pos)}" data-estilo="${esc(e.id)}" onclick="ponerRunas(this.dataset.champ,this.dataset.pos,undefined,this.dataset.estilo)">${e.vs ? `Contra ${esc(p.rival)}: ` : ""}${esc(e.nombre)} · ${pct(e.wr)} · ${e.n} partidas</button>`).join("")}</span>
-    <span class="sub" style="font-size:13px" role="status" aria-live="polite">${esc(msg)}</span></div>`;
+    <span class="sub" style="font-size:13px" role="status" aria-live="polite">${esc(msg)}</span>${runasDetalle(p)}</div>`;
   const txt = mu ? `${esc(mu.runa.nombre)} · ${pct(mu.runa.wr)} contra ${esc(p.rival)} (n=${mu.n}, mains Master+)`
     : b && b.fuente === "riot" ? `${esc(b.runa[0])} · recomendada por Riot` : b && b.runa ? `${esc(b.runa[0])} · ${pct(b.runa[1])} · ${b.fuente === "tu" ? "tu build" : quienBuild(b)}` : `Aún no hay build guardada de ${esc(p.champ)} en ${esc(ROL[p.pos] || p.pos)}.`;
   return `<div class="card" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap">${img("champion", p.champ, "ico40")}
     <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b>${p.fijo ? "Tus runas con" : "Runas para"} ${esc(p.champ)}</b>
       <span class="sub" style="font-size:13px">${txt}</span></div>
     ${mu || (b && b.pagina_ids) ? `<button class="btn2" style="margin-left:auto" data-champ="${esc(p.champ)}" data-pos="${esc(p.pos)}" data-rival="${esc(mu ? p.rival : "")}" onclick="ponerRunas(this.dataset.champ,this.dataset.pos,this.dataset.rival || undefined)">Poner estas runas</button>
-      <span class="sub" style="font-size:13px" role="status" aria-live="polite">${esc(msg)}</span>` : ""}</div>`;
+      <span class="sub" style="font-size:13px" role="status" aria-live="polite">${esc(msg)}</span>` : ""}${runasDetalle(p)}</div>`;
+}
+function runasDetalle(p) {  // las 6 runas con su ícono y qué hace la clave, y el plan de juego armado con datos (explicar_runas)
+  const rs = p.runas || [], pl = p.plan || []; if (!rs.length && !pl.length) return "";
+  return `<div style="flex-basis:100%;display:flex;flex-direction:column;gap:8px">
+    ${rs.length ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${rs.map((r, i) => `<img src="/img/perk/${r.id}.png" alt="${esc(r.nombre)}" title="${esc(r.nombre)}: ${esc(r.corto)}" width="${i ? 28 : 40}" height="${i ? 28 : 40}" style="border-radius:50%;background:var(--dark3)" onerror="this.style.display='none'">`).join("")}
+      <span class="sub" style="font-size:13px">${rs.map(r => esc(r.nombre)).join(" · ")}</span></div>` : ""}
+    ${pl.length ? `<div><b style="font-size:14px">Cómo se juega esta página</b><ul style="margin:4px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:3px">${pl.map(f => `<li class="sub" style="font-size:13px">${esc(f)}</li>`).join("")}</ul></div>` : ""}</div>`;
 }
 async function ponerRunas(champ, pos, rival, estilo) {  // tu clic: un estilo (Racha lo recuerda) o la página de la build; con rival, la del matchup. Racha no elige, banea ni acepta por ti
   runasMsg = "Poniendo las runas…"; v = -1; tick();

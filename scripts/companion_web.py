@@ -54,8 +54,39 @@ def mi_pick(tab, draft=None):
     if rival:
         try: import matchups; mu = matchups.para_ficha(yo["campeon"], pos, rival)
         except Exception: mu = None  # sin datos de matchup: la build general
-    return {"champ": yo["campeon"], "pos": pos, "fijo": fijo, "rival": rival, "build": build_para(yo["campeon"], pos),
-            "matchup": {"runa": mu["runa"], "n": mu["n"], "estilos": mu.get("estilos") or []} if mu and mu.get("pagina") and mu.get("runa") else None}
+    b = build_para(yo["campeon"], pos)
+    pg = (mu or {}).get("pagina") if isinstance((mu or {}).get("pagina"), dict) else {}
+    pb = (b or {}).get("pagina_ids") if isinstance(b, dict) and isinstance(b.get("pagina_ids"), list) else []
+    ids = list(pg.get("selectedPerkIds") or [])[:6] or pb[2:8]
+    arb = [pg.get("primaryStyleId"), pg.get("subStyleId")] if pg.get("selectedPerkIds") else pb[:2]
+    return {"champ": yo["campeon"], "pos": pos, "fijo": fijo, "rival": rival, "build": b,
+            "matchup": {"runa": mu["runa"], "n": mu["n"], "estilos": mu.get("estilos") or []} if mu and mu.get("pagina") and mu.get("runa") else None,
+            **explicar_runas(ids, arb, yo["campeon"], pos, rival)}
+
+
+def explicar_runas(ids, arboles, champ, pos, rival):
+    """{runas: [{id, nombre, corto}], plan: [frases]} de la página que se muestra. El plan sale solo de datos: qué hace cada
+    árbol (el cliente), la runa clave (texto de Riot), la ventana de nivel del matchup Master+ y tus partidas contra el rival."""
+    try: import builds; info = builds.runas_info()
+    except Exception: return {"runas": [], "plan": []}  # sin Data Dragon: la tarjeta de siempre
+    rs = [{"id": i, "nombre": info[i]["nombre"], "corto": info[i]["corto"]} for i in ids or [] if isinstance(i, int) and i in info]
+    plan = []
+    a1, a2 = (info.get(a) if isinstance(a, int) else None for a in (list(arboles or []) + [None, None])[:2])
+    if a1: plan.append(f"{a1['nombre']} ({a1['corto']})" + (f" con {a2['nombre']} ({a2['corto']})." if a2 else "."))
+    if rs: plan.append(f"{rs[0]['nombre']}: {rs[0]['corto']}")
+    if rival:
+        try: import matchups; m = matchups.vivo(champ, pos, rival)
+        except Exception: m = None
+        vs = [v for v in (m or {}).get("ventanas") or [] if v.get("lado")]
+        tuyas = [v["nom"] for v in vs if v["lado"] == "tu"]; suyas = [v["nom"] for v in vs if v["lado"] == "el"]
+        if tuyas or suyas:
+            plan.append("En Master+ (" + str(m["n"]) + " partidas), " + " y ".join(
+                ([f"tu ventana es el nivel {', '.join(tuyas)}"] if tuyas else []) + ([f"la de {rival} el nivel {', '.join(suyas)}"] if suyas else [])) + ".")
+        try:
+            import draft; h = draft.historial(champ, pos, rival)["vs"]
+            if h[1]: plan.append(f"Tú vas {h[0]}-{h[1] - h[0]} con {champ} contra {rival}.")
+        except Exception: pass
+    return {"runas": rs, "plan": plan}
 
 
 def build_para(champ, pos):
@@ -846,12 +877,17 @@ def imagen(tipo, nombre):
         c = d.get(n) or d.get(max((k for k in d if n.startswith(k)), key=len, default=""))
         if not c: return None
         nombre = c[0]  # «Wukong» → «MonkeyKing»
+    if tipo == "perk":  # runa o árbol por id: su ícono está en runesReforged (sin versión en la ruta del CDN)
+        try: icon = (builds.runas_info().get(int(nombre)) or {}).get("icon")
+        except Exception: icon = None
+        if not icon or not re.fullmatch(r"[\w/.-]{5,120}\.png", icon) or ".." in icon: return None
     if tipo == "rango" and nombre not in RANGOS: return None
     if tipo == "minion" and nombre != "caster": return None
     f = IMG / tipo / f"{nombre}.png"
     if not f.exists():
         if tipo == "minion":  # acuerdo 21: el caster de CommunityDragon en la tarjeta de CS
             url = "https://raw.communitydragon.org/latest/game/assets/characters/sru_orderminionranged/hud/bluerange_circle.png"
+        elif tipo == "perk": url = f"https://ddragon.leagueoflegends.com/cdn/img/{icon}"
         elif tipo == "rango":  # emblema de la liga (CommunityDragon: los mismos archivos que usa el cliente)
             url = f"https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-{nombre}.png"
         else:
@@ -945,7 +981,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if self.path == f"/api/estado?desde={ESTADO['v']}":  # nada cambió desde la última vez: sin cuerpo
                 self.send_response(304); self.send_header("Cache-Control", "no-store"); self.end_headers(); return
             return self.enviar(200, estado().encode(), "application/json; charset=utf-8")
-        if m := re.fullmatch(r"/img/(champion|item|profileicon|rango|minion)/(\w{1,40})\.png", self.path):
+        if m := re.fullmatch(r"/img/(champion|item|profileicon|rango|minion)/(\w{1,40})\.png", self.path) or re.fullmatch(r"/img/(perk)/(\d{1,5})\.png", self.path):
             if b := imagen(*m.groups()): return self.enviar(200, b, "image/png")
         self.enviar(404, b"", "text/plain")
 
